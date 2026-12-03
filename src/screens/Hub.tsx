@@ -18,7 +18,7 @@ import { sfx } from '../audio/sfx';
 import { speak } from '../audio/speech';
 import { setAudioSetting, useAudioSetting } from '../audio/settings';
 
-export type HubTarget = 'shop' | 'house' | 'wardrobe' | 'badges' | 'creatures';
+export type HubTarget = 'shop' | 'house' | 'wardrobe' | 'badges' | 'creatures' | 'space';
 
 export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (s: Subject) => void; onSwitch: () => void; onGo: (t: HubTarget) => void }) {
   const ledger = useStore((s) => s.ledger);
@@ -75,6 +75,7 @@ export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (
         )}
         <div className="hub-left">
           <button className="hub-sign shop" onClick={go('shop')}>🛍️ Shop</button>
+          <button className="hub-sign space-chase" onClick={go('space')}><span className="space-chase-rocket">🚀</span> Space Chase</button>
           {goal ? (
             <button className="goal-card" onClick={go('shop')}>
               <span className="goal-label">⭐ Saving for</span>

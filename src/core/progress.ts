@@ -9,6 +9,7 @@ import { GAMES } from './games';
 import { CURRENCIES, SUBJECTS } from './subjects';
 import { GRADE_LABEL } from './types';
 import { ITEMS, ITEM_BY_ID, type CatalogItem } from '../shop/catalog';
+import { SPACE_LEVEL_IDS, spaceStars } from '../space/ids';
 
 // ---------- XP and levels ----------
 
@@ -186,6 +187,7 @@ export function badges(s: KidSnapshot, today = dayKey()): Badge[] {
   const unlockedRooms = s.rooms.filter((r) => !['bedroom', 'yard'].includes(r.type)).length;
   const evolved = s.inventory.some((i) => ITEM_BY_ID[i.itemId]?.creature && creatureStage(roundsWithBuddy(s.rounds, i.id)).stage > 1);
   const playable = GAMES.filter((g) => g.ready).map((g) => g.id);
+  const space = spaceStars(s.rounds);
 
   const list: Badge[] = [
     b('first-round', '🎉', 'First Round', 'Finish your first round', n >= 1),
@@ -205,6 +207,9 @@ export function badges(s: KidSnapshot, today = dayKey()): Badge[] {
     b('collector-25', '👑', 'Super Collector', 'Get 25 things', owned >= 25),
     b('new-room', '🏠', 'Home Builder', 'Unlock a new room', unlockedRooms >= 1),
     b('evolved', '✨', 'Evolution!', 'Help a creature buddy evolve', evolved),
+    b('space-liftoff', '🚀', 'Liftoff!', 'Finish your first Space Chase mission', Object.keys(space).length >= 1),
+    b('space-ocean', '🐚', 'Ocean Explorer', 'Find the Bloops of Europa in Space Chase', !!space.europa),
+    b('space-star-pilot', '🌟', 'Star Pilot', 'Get 3 stars on every Space Chase mission', SPACE_LEVEL_IDS.every((id) => space[id] === 3)),
   ];
 
   // Mastery badges for the kid's grade and the next one, per subject.

@@ -70,6 +70,31 @@ to dress up their character and decorate their house.
 - 10 more games, for 4–6 per subject: Math Racer, Number Line Hop, Fraction Pizza, Sentence Scramble,
   Missing Letter Monster, Word Search, Life Cycle Line-Up, Fact or Fib?, Tic-Tac-Toe Challenge, Treasure Map
 
+**Space Chase 🚀 (story adventure):** done.
+- A story adventure through the solar system, opened from the 🚀 Space Chase sign on the hub.
+  Captain *(the kid's name)* and Cosmo the robot chase a bubbly alien ship that dropped a singing seashell.
+  They nearly fall into the Sun, chase it back out past every planet, lose it at Jupiter, fly all the
+  way to Pluto, then work out that the wet, salty shell came from Europa's hidden ocean, where they meet
+  the Bloops: Zib the pilot and Pip, the little brother who lost his shell.
+- 12 animated story chapters (one before every mission, plus the ending), read aloud with a typewriter
+  dialog box, tap to go on, skip any time
+- 11 missions, each a different game shaped by its world:
+  Earth *Blast Off!* (climb through the sky layers), Sun *Solar Escape* (thrust against gravity, dodge
+  flares), Mercury *Twilight Drive* (stay between the scorching day side and the freezing night side),
+  Venus *Cloud Radar* (ping through the clouds, hot/cold hints), Mars *Rover Rock Hunt* (dust devils and
+  dust storms), Jupiter *Storm Crossing* (hop across the bands, avoid the Great Red Spot), Saturn
+  *Ring Runner* (race on the rings), Uranus *Ice Slide* (sliding-ice puzzles that roll sideways like
+  Uranus), Neptune *Diamond Rain* (catch diamonds in the fastest winds), Pluto *Photo Flyby* (snap photos
+  like New Horizons), Europa *Deep Dive* (drill the ice shell, then steer a submarine to the glowing city)
+- Learning: briefing facts before each mission, spoken facts while playing, a planet card with real
+  numbers (US units first, metric too) and a size-vs-Earth picture, a bonus quiz question for younger and
+  older kids, and a real-science note at the end (Europa Clipper)
+- Never-fail games with 1–3 stars and three difficulty tiers from the kid's science grade
+- Each mission counts as a science round (XP, streak, quests, daily time limit) and pays 🍃 leaves; the
+  first clear of each planet gives a prize for the house or closet (space suit, helmet, Saturn lamp…,
+  and Pip the Bloop as a pet), plus 3 new badges
+- Loaded on demand, so the rest of the app stays as fast as before
+
 ## Development
 
 ```bash
@@ -91,3 +116,7 @@ Code layout:
 | `src/games/` | Mini-games. Each one plugs into `useRound`; `registry.tsx` lists them, `content/` holds word lists, stories and science facts |
 | `src/screens/` | Profiles, new player, hub, subject menu, reward |
 | `src/ui/` | Avatar, house, shapes, confetti, wallet |
+| `src/space/` | Space Chase: `levels.ts` (missions, facts, planet cards, quizzes), `story.ts` (chapters), `games/` (one game per world), `engine/` (game loop, HUD, countdown), `art/` (planets, rocket, Cosmo, Bloops), `screens/` (map, story player, briefing, report, cards, finale) |
+
+In development, `?space=mars` opens a Space Chase mission straight away (also `?space=story-3`,
+`?space=brief-mars`, `map`, `cards`, `finale`), and pressing W during a mission wins it.

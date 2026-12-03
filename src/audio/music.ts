@@ -3,7 +3,7 @@
 import { audioContext, unlockAudio } from './sfx';
 import { getAudioSetting, onAudioSettingsChange } from './settings';
 
-export type SongId = 'home' | 'shop' | 'house' | 'game' | 'calm';
+export type SongId = 'home' | 'shop' | 'house' | 'game' | 'calm' | 'space' | 'spaceGame';
 
 interface Song {
   bpm: number;
@@ -82,6 +82,35 @@ const SONGS: Record<SongId, Song> = {
     bass: [0, _, _, _, _, _, _, _, 1, _, _, _, _, _, _, _],
     kick: Array(16).fill(0), snare: Array(16).fill(0), hat: Array(16).fill(0),
     leadWave: 'sine', volume: 0.6,
+  },
+  // Space Chase: a twinkly, floaty theme for the map and story, and a driving one for missions.
+  space: {
+    bpm: 98, chords: [{ root: 62, minor: true }, { root: 58 }, { root: 65 }, { root: 60 }],
+    lead: [
+      [0, _, 2, _, 4, _, 2, _, 5, _, 4, _, 2, _, _, _],
+      [0, _, 2, _, 4, _, 5, _, 4, _, 2, _, 1, _, _, _],
+      [2, _, 4, _, 5, _, 4, _, 3, _, 2, _, 4, _, _, _],
+      [1, _, 2, _, 3, _, 4, _, 2, _, _, _, _, _, _, _],
+    ],
+    bass: [0, _, _, _, _, _, 1, _, 0, _, _, _, 1, _, _, _],
+    kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    snare: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+    hat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1],
+    leadWave: 'sine', volume: 0.8,
+  },
+  spaceGame: {
+    bpm: 132, chords: [{ root: 62, minor: true }, { root: 58 }, { root: 60 }, { root: 57, minor: true }],
+    lead: [
+      [0, _, 2, 4, _, 2, 5, _, 4, _, 2, _, 0, _, 2, _],
+      [1, _, 2, 3, _, 2, 4, _, 3, _, 2, _, 1, _, _, _],
+      [0, _, 2, 4, _, 5, 4, _, 2, _, 4, _, 5, _, _, _],
+      [4, _, 3, _, 2, _, 1, _, 0, _, _, _, _, _, _, _],
+    ],
+    bass: [0, _, 0, 0, _, _, 1, _, 0, _, 0, 0, _, _, 1, _],
+    kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+    snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+    hat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1],
+    leadWave: 'square', volume: 0.42,
   },
 };
 
@@ -203,7 +232,7 @@ function stop() {
 }
 
 function apply() {
-  const inGame = wantedSong === 'game';
+  const inGame = wantedSong === 'game' || wantedSong === 'spaceGame';
   const allowed = getAudioSetting('music') && (!inGame || getAudioSetting('gameMusic'));
   if (wantedSong && allowed && document.visibilityState === 'visible') start(wantedSong);
   else stop();
