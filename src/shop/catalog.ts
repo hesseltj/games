@@ -3,7 +3,7 @@ import type { Currency, ThemeId } from '../core/types';
 export type Category = 'furniture' | 'clothes' | 'pets' | 'outdoor' | 'toys' | 'decor';
 export type Price = Partial<Record<Currency, number>>;
 
-export type HatKind = 'cap' | 'beanie' | 'crown' | 'tiara' | 'ears' | 'helmet' | 'bow' | 'explorer' | 'witch' | 'space';
+export type HatKind = 'cap' | 'beanie' | 'crown' | 'tiara' | 'ears' | 'helmet' | 'bow' | 'explorer' | 'witch';
 export type CreatureKind = 'sparkit' | 'puddlepup' | 'sproutle' | 'embertail' | 'pebblet' | 'glimmerwing';
 
 export interface Wear {
@@ -25,8 +25,6 @@ export interface CatalogItem {
   creature?: CreatureKind;
   /** Rug drawn as a colored oval on the floor. */
   rug?: string;
-  /** A friendly Bloop from Europa, drawn as SVG (Space Chase prize). */
-  alien?: 'pip';
   /** Clothes: what it looks like on the character. */
   wear?: Wear;
   /** Where it can be placed in a room. Clothes can't be placed. */
@@ -199,19 +197,6 @@ export const ITEMS: CatalogItem[] = [
   { id: 'ex_outfit', name: 'Explorer vest', theme: 'basic', category: 'clothes', price: { shards: 120 }, emoji: '🦺', unique: true, wear: { outfit: { shirt: '#c8a26b', emblem: '🧭', legs: '#5b4632' } } },
 
   // ---- Seasonal (only sold during the season) ----
-  // ---- 🚀 Space Chase prizes (never sold: one for each planet mission, given the first time it's finished) ----
-  { id: 'space_patch', name: 'Mission patch', theme: 'basic', category: 'furniture', price: {}, emoji: '🎖️', badge: '🚀', layer: 'wall', size: 0.8 },
-  { id: 'space_suit', name: 'Space suit', theme: 'basic', category: 'clothes', price: {}, emoji: '🧑‍🚀', unique: true, wear: { outfit: { shirt: '#f1f5f9', emblem: '🚀', legs: '#cbd5e1' } } },
-  { id: 'space_rover', name: 'Mercury rover', theme: 'basic', category: 'toys', price: {}, emoji: '🚙', badge: '🛰️', layer: 'floor', size: 0.8 },
-  { id: 'space_radar', name: 'Radar dish', theme: 'basic', category: 'outdoor', price: {}, emoji: '📡', layer: 'floor', size: 1.3 },
-  { id: 'space_helmet', name: 'Space helmet', theme: 'basic', category: 'clothes', price: {}, emoji: '🪖', badge: '✨', unique: true, wear: { hat: { kind: 'space', color: '#e2e8f0', color2: '#5b8def' } } },
-  { id: 'space_telescope', name: 'Star telescope', theme: 'basic', category: 'furniture', price: {}, emoji: '🔭', badge: '⭐', layer: 'floor', size: 1.1 },
-  { id: 'space_lamp', name: 'Saturn lamp', theme: 'basic', category: 'furniture', price: {}, emoji: '🪐', badge: '💡', layer: 'floor', size: 0.9 },
-  { id: 'space_globe', name: 'Ice-planet snow globe', theme: 'basic', category: 'toys', price: {}, emoji: '🔮', badge: '❄️', layer: 'floor', size: 0.7 },
-  { id: 'space_diamond', name: 'Neptune diamond', theme: 'basic', category: 'toys', price: {}, emoji: '💎', badge: '✨', layer: 'floor', size: 0.7 },
-  { id: 'space_rocket', name: 'Backyard rocket', theme: 'basic', category: 'outdoor', price: {}, emoji: '🚀', layer: 'floor', size: 1.8 },
-  { id: 'space_pip', name: 'Pip the Bloop', theme: 'basic', category: 'pets', price: {}, emoji: '🫧', alien: 'pip', layer: 'floor', size: 0.8, unique: true },
-
   s('sea_fall_pumpkin', 'Pumpkin patch', 'fall', 'outdoor', '🎃', { leaves: 40 }, { size: 1 }),
   s('sea_fall_leaves', 'Leaf pile', 'fall', 'outdoor', '🍂', { leaves: 30 }),
   s('sea_fall_turkey', 'Turkey plush', 'fall', 'toys', '🦃', { pieces: 45 }),

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getState, loadAll, useStore } from './data/store';
 import type { Subject } from './core/types';
 import type { RoundSummary } from './core/useRound';
@@ -18,9 +18,6 @@ import { setSong, type SongId } from './audio/music';
 import { BreakTime } from './screens/BreakTime';
 import { minutesLeft } from './core/report';
 
-// Space Chase is big (eleven games and a story), so it loads only when a kid opens it.
-const SpaceChase = lazy(() => import('./space/SpaceChase').then((m) => ({ default: m.SpaceChase })));
-
 type Screen =
   | { name: 'profiles' }
   | { name: 'newKid' }
@@ -32,7 +29,6 @@ type Screen =
   | { name: 'badges' }
   | { name: 'break' }
   | { name: 'creatures' }
-  | { name: 'space' }
   | { name: 'subject'; subject: Subject }
   | { name: 'play'; subject: Subject; gameId: string; key: number }
   | { name: 'reward'; subject: Subject; gameId: string; summary: RoundSummary };
@@ -53,9 +49,7 @@ export function App() {
       try { last = localStorage.getItem(LAST_KID); } catch { /* ignore */ }
       if (last && getState().kids.some((k) => k.id === last)) {
         setKidId(last);
-        // Dev only: ?space=… opens Space Chase straight away (used for screenshots and testing).
-        const devSpace = import.meta.env.DEV && new URLSearchParams(window.location.search).has('space');
-        setScreen(devSpace ? { name: 'space' } : { name: 'hub' });
+        setScreen({ name: 'hub' });
       }
     });
   }, []);
@@ -67,8 +61,7 @@ export function App() {
     const songs: Partial<Record<Screen['name'], SongId | null>> = {
       play: 'game', reward: null, parents: null, house: 'house', shop: 'shop', wardrobe: 'shop', break: 'calm',
     };
-    // Space Chase picks its own songs (map/story vs. missions).
-    if (screen.name !== 'space') setSong(screen.name in songs ? songs[screen.name]! : 'home');
+    setSong(screen.name in songs ? songs[screen.name]! : 'home');
     // Each screen starts at the top (phones keep the old scroll position otherwise).
     window.scrollTo(0, 0);
   }, [screen.name]);
@@ -108,12 +101,6 @@ export function App() {
       return <BreakTime kid={kid} onHome={() => setScreen({ name: 'hub' })} onHouse={() => setScreen({ name: 'house' })} />;
     case 'badges':
       return <Badges kid={kid} onBack={() => setScreen({ name: 'hub' })} />;
-    case 'space':
-      return (
-        <Suspense fallback={<div className="screen loading">🚀</div>}>
-          <SpaceChase kid={kid} onHome={() => setScreen({ name: 'hub' })} onBreak={() => setScreen({ name: 'break' })} />
-        </Suspense>
-      );
     case 'creatures':
       return <Creatures kid={kid} onBack={() => setScreen({ name: 'hub' })} onShop={() => setScreen({ name: 'shop' })} />;
     case 'wardrobe':

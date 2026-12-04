@@ -55,15 +55,6 @@ function Hat({ hat }: { hat: NonNullable<Wear['hat']> }) {
       return <g><path {...s} fill={hat.color} d="M26 42 Q26 8 60 8 Q94 8 94 42 Z" /><rect {...s} x="16" y="38" width="88" height="10" rx="5" fill={hat.color} /><rect x="54" y="8" width="12" height="32" rx="4" fill="#00000022" /></g>;
     case 'witch':
       return <g><ellipse {...s} cx="60" cy="34" rx="46" ry="8" fill={hat.color} /><path {...s} fill={hat.color} d="M38 32 L66 -18 L82 32 Z" /><rect x="40" y="24" width="40" height="7" fill={c2} /></g>;
-    case 'space':
-      // Astronaut bubble helmet with a collar ring.
-      return <g>
-        <circle cx="60" cy="58" r="47" fill="#bfe6ff" fillOpacity="0.22" stroke={OUT} strokeWidth="3" />
-        <circle cx="60" cy="58" r="43" fill="none" stroke="#ffffff" strokeWidth="2.5" opacity="0.7" />
-        <path d="M28 36 Q36 20 54 15" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.85" />
-        <rect {...s} x="30" y="94" width="60" height="12" rx="6" fill={hat.color} />
-        <circle cx="60" cy="100" r="3" fill={c2 === '#ffffff' ? '#5b8def' : c2} />
-      </g>;
     case 'bow':
       return <g transform="translate(78 26)"><path {...s} fill={hat.color} d="M0 0 L-16 -10 L-16 10 Z M0 0 L16 -10 L16 10 Z" /><circle {...s} r="5" fill={c2} /></g>;
   }
