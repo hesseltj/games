@@ -49,7 +49,9 @@ export function SequenceGame({ kid, onFinish, onQuit, kind }: GameProps & { kind
       if (p.length === q.items.length) {
         locked.current = true;
         setDone(true);
-        fb.praise(kind === 'sentence' ? q.items.map((x) => x.text).join(' ') : '', misses === 0);
+        // Read the finished sentence back; a picture story is read as a list ("wake up, brush teeth, eat breakfast.").
+        const words = q.items.map((x) => x.text);
+        fb.praise(kind !== 'sentence' ? '' : q.items.some((x) => x.emoji) ? `${words.join(', ')}.` : words.join(' '), misses === 0);
         setTimeout(() => round.submit(misses === 0), 1500);
       }
     } else {

@@ -26,43 +26,50 @@ const sentencesOut = new Set<string>();
 const cheerOut = new Set<string>();
 const say = (t: string | undefined) => { if (t) sentencesOut.add(t); };
 const skillsIn = (game: string) => SKILLS.filter((s) => s.games.includes(game));
-const rng = seeded(2026);
+// Each skill gets its own fixed random sequence, so changing one game only changes that game's lines
+// (and only the voice bundles holding them need downloading again).
+const rngs = new Map<string, ReturnType<typeof seeded>>();
+const R = (id: string) => {
+  if (!rngs.has(id)) rngs.set(id, seeded([...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)));
+  return rngs.get(id)!;
+};
 
 // 1. Choice games.
 for (const [gameId, cfg] of Object.entries(CHOICE_GAMES)) {
   for (const [skillId, gen] of Object.entries(cfg.gens)) {
-    if (skillId === 'r.pk.name') continue; // uses the kid's name: the device voice reads it
     const steps = SKILLS.find((s) => s.id === skillId)?.steps ?? 3;
     for (let step = 1; step <= steps; step++) for (let i = 0; i < ITER; i++) {
-      const q = gen({ rng, step, objects: ['🐶', '🐱', '🐰', '🐻', '🐸', '🐥', '⚡', '💧', '🔥', '🌱', '🥚', '✨', '🍡', '🧁', '🍩', '🍬', '🍓', '☁️', '🎀', '👑', '💖', '🌸', '🦄', '👗', '⚽', '🏀', '🏈', '⚾', '🎾', '🏆', '🧱', '🚀', '🏰', '🤖', '🚗', '🔧'], kidName: 'Sam' });
+      const q = gen({ rng: R(skillId), step, objects: ['🐶', '🐱', '🐰', '🐻', '🐸', '🐥', '⚡', '💧', '🔥', '🌱', '🥚', '✨', '🍡', '🧁', '🍩', '🍬', '🍓', '☁️', '🎀', '👑', '💖', '🌸', '🦄', '👗', '⚽', '🏀', '🏈', '⚾', '🎾', '🏆', '🧱', '🚀', '🏰', '🤖', '🚗', '🔧'], kidName: 'Sam' });
       say(q.say); say(q.repeat);
     }
+    // "Your name starts with…" for every first letter a name can have.
+    if (skillId === 'r.pk.name') for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') say(gen({ rng: R(skillId), step: 1, objects: [], kidName: `${l}ox` }).say);
   }
   void gameId;
 }
 // 2. Tile games.
 for (const s of [...skillsIn('wordBuilder'), ...skillsIn('spellingBee')]) for (let step = 1; step <= 3; step++) for (let i = 0; i < ITER; i++) {
-  const q = tileQuestion(s.id, step, rng);
+  const q = tileQuestion(s.id, step, R(`tile:${s.id}`));
   say(q.say); say(`${q.word}!`); say(`${q.word}.`); say(`${q.slots.join(', ')}.`);
 }
 // 3. Stories.
 for (const st of STORIES) { say(st.title + '.'); st.lines.forEach(say); st.questions.forEach((q) => say(q.q)); }
 // 4. Sequences.
 for (const s of skillsIn('sentenceScramble')) for (let i = 0; i < ITER; i++) {
-  const q = sentenceQuestion(s.id, 2, rng);
+  const q = sentenceQuestion(s.id, 2, R(`sentence:${s.id}`));
   say(q.say); say(q.items.map((x) => x.text).join(' '));
 }
-for (const s of skillsIn('lifeCycle')) for (let i = 0; i < 100; i++) say(orderQuestion(s.id, 2, rng).say);
+for (const s of skillsIn('lifeCycle')) for (let i = 0; i < 100; i++) say(orderQuestion(s.id, 2, R(`order:${s.id}`)).say);
 // 5. Number line, pizza, word search, treasure map.
 for (const s of skillsIn('numberLine')) for (let step = 1; step <= 3; step++) for (let i = 0; i < ITER; i++) {
-  const q = lineQuestion(s.id, step, rng);
+  const q = lineQuestion(s.id, step, R(`line:${s.id}`));
   say(q.say); q.labels.forEach((l) => { say(`${l}!`); say(`That’s ${l}.`); });
 }
-for (const s of skillsIn('fractionPizza')) for (let step = 1; step <= 2; step++) for (let i = 0; i < ITER; i++) { const q = pizzaQuestion(s.id, step, rng); say(q.say); say(q.hint); }
+for (const s of skillsIn('fractionPizza')) for (let step = 1; step <= 2; step++) for (let i = 0; i < ITER; i++) { const q = pizzaQuestion(s.id, step, R(`pizza:${s.id}`)); say(q.say); say(q.hint); }
 for (const s of skillsIn('wordSearch')) for (let step = 1; step <= 2; step++) for (let i = 0; i < ITER / 2; i++) {
-  const p = searchPuzzle(s.id, step, rng); say(p.say); p.words.forEach((w) => say(w.word.toLowerCase()));
+  const p = searchPuzzle(s.id, step, R(`search:${s.id}`)); say(p.say); p.words.forEach((w) => say(w.word.toLowerCase()));
 }
-for (const s of skillsIn('treasureMap')) for (let step = 1; step <= 2; step++) for (let i = 0; i < ITER; i++) say(mapQuestion(s.id, step, rng).say);
+for (const s of skillsIn('treasureMap')) for (let step = 1; step <= 2; step++) for (let i = 0; i < ITER; i++) say(mapQuestion(s.id, step, R(`map:${s.id}`)).say);
 
 // 6. Praise and feedback.
 PRAISE.forEach((p) => cheerOut.add(p));

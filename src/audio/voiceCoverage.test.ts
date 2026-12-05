@@ -39,7 +39,6 @@ describe.skipIf(!keys)('recorded voice covers the games', () => {
     const texts: string[] = [];
     for (const cfg of Object.values(CHOICE_GAMES)) {
       for (const [skillId, gen] of Object.entries(cfg.gens)) {
-        if (skillId === 'r.pk.name') continue;
         for (let step = 1; step <= 3; step++) for (let i = 0; i < 40; i++) {
           const q = gen({ rng, step, objects: ['🐶', '🐱', '⚽', '🧱'], kidName: 'Sam' });
           texts.push(q.say);
@@ -47,6 +46,8 @@ describe.skipIf(!keys)('recorded voice covers the games', () => {
         }
       }
     }
+    // "Your name starts with…" for every first letter a name can have.
+    for (const name of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') texts.push(CHOICE_GAMES.letterLagoon.gens['r.pk.name']({ rng, step: 1, objects: [], kidName: `${name}ox` }).say);
     const miss = missing(texts);
     // A few rare word combinations may be missed (the device voice reads those); most must be recorded.
     expect(miss.length / texts.length, miss.slice(0, 20).join('\n')).toBeLessThan(0.01);
