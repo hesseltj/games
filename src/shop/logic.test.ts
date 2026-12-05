@@ -95,11 +95,15 @@ describe('seasons', () => {
   it('knows which seasons are on', () => {
     const on = (m: number, d: number) => seasonsOn(new Date(2026, m - 1, d)).map((s) => s.id).sort();
     expect(on(10, 15)).toEqual(['fall', 'halloween']);
-    expect(on(11, 22)).toEqual(['fall']);
-    expect(on(12, 25)).toEqual(['winter']);
-    expect(on(1, 10)).toEqual(['winter']); // wraps around the new year
+    expect(on(11, 22)).toEqual(['fall', 'thanksgiving']);
+    expect(on(12, 25)).toEqual(['christmas', 'hanukkah', 'winter']);
+    expect(on(12, 31)).toEqual(['hanukkah', 'newyear', 'winter']);
+    expect(on(1, 5)).toEqual(['newyear', 'winter']); // wraps around the new year
+    expect(on(1, 10)).toEqual(['winter']);
     expect(on(2, 14)).toEqual(['valentine']);
-    expect(on(7, 4)).toEqual(['summer']);
+    expect(on(3, 17)).toEqual(['easter', 'spring', 'stpatricks']);
+    expect(on(4, 20)).toEqual(['easter', 'spring']);
+    expect(on(7, 4)).toEqual(['july4', 'summer']);
   });
   it('every season has at least 4 things to buy, including clothes', () => {
     for (const s of SEASONS) {

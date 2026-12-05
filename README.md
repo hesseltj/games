@@ -20,7 +20,7 @@ to dress up their character and decorate their house.
 - **Number Pop** math game with 23 skills from Pre-K through 3rd grade
 
 **Phase 2 (core loop + cloud):** done.
-- Shop: 81 items across 6 themes plus basics, daily deal, "save up for this" goals
+- Shop: 230 items across 6 themes plus basics, daily deal, "save up for this" goals
 - Closet: hats, outfits and a buddy pet shown on the character
 - House: bedroom and yard, plus 3 unlockable rooms; drag, flip and put away items; walls and floors
 - Cloud backup with Supabase: one family login, offline-first sync, works across devices
@@ -60,8 +60,10 @@ to dress up their character and decorate their house.
   Time Travelers
 - Story Spot has stories for grades 1–5; Word Builder grows from blends to syllables to Greek and Latin
   word parts; 6×6 sudoku, bigger robot mazes and memory boards, logic puzzles
-- Seasonal shop items (fall, Halloween, winter, Valentine's, spring, summer) and explorer decor
-  bought with Compass Shards
+- Seasonal shop items (fall, winter, spring, summer) and explorer decor bought with Compass Shards
+- Holiday shop items that appear for a few weeks around Halloween, Thanksgiving, Hanukkah, Christmas,
+  New Year's, Valentine's Day, St. Patrick's Day, Easter and the Fourth of July, with holiday hats
+  (Santa, elf, party, leprechaun, pilgrim, star-spangled top hat)
 
 **Polish round:** done.
 - Upbeat generated music with drums and bass, a song per screen, game music that ducks under the voice
