@@ -113,7 +113,8 @@ python tools/make_vo.py --models <folder with kokoro-v1.0.onnx and voices-v1.0.b
 ```
 
 After changing what a game says, run the last two steps again; `src/audio/voiceCoverage.test.ts` fails
-if the recordings no longer cover the games. Only new lines are recorded (clips are cached in `tools/vo/cache`).
+if the recordings no longer cover the games. Only new lines are recorded, and they go into a new bundle
+while the existing bundles stay unchanged, so tablets only download what's new.
 
 Code layout:
 
