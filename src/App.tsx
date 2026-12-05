@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setCalmScreen } from './offline';
 import { getState, loadAll, useStore } from './data/store';
 import type { Subject } from './core/types';
 import type { RoundSummary } from './core/useRound';
@@ -63,6 +64,7 @@ export function App() {
       play: 'game', reward: null, parents: null, house: 'house', shop: 'shop', wardrobe: 'shop', break: 'calm',
     };
     setSong(screen.name in songs ? songs[screen.name]! : 'home');
+    setCalmScreen(screen.name === 'profiles' || screen.name === 'newKid' || screen.name === 'hub');
     // Each screen starts at the top (phones keep the old scroll position otherwise).
     window.scrollTo(0, 0);
   }, [screen.name]);

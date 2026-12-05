@@ -26,7 +26,7 @@ Send it to yourself in a text or email so you can tap it on each tablet instead 
 2. Tap **⋮** (top right) → **Install app** (on some tablets: **Add to Home screen** → **Install**).
 3. Close Chrome. Open **Brainy Town** from the home screen. It opens full-screen like any app.
 4. **Stay on Wi-Fi for a few minutes the first time.** The app downloads all its pictures, music and
-   voice recordings (about 35 MB) so it can work without internet. The first screen shows
+   voice recordings (about 45 MB) so it can work without internet. The first screen shows
    "Getting ready to play without internet… 45%" and then "✅ Ready to play without internet!".
    Kids can start playing right away while it downloads.
 
@@ -58,7 +58,11 @@ If you chose one of the tablet's own voices, for the nicest one:
 
 ## Good to know
 
-- **Updates are automatic.** When a new version is published, close the app completely and reopen it. If it still looks old, close and reopen once more.
+- **Updates are automatic.** A new version downloads in the background while the app is open on Wi-Fi.
+  It switches in (the screen blinks once) when the kid is back on the town screen or the app is in the
+  background, never in the middle of a game. To get it sooner, close the app completely and reopen it.
+  The first update after this one (the big one with the recorded voice) can take a few minutes, and
+  needs the app closed and reopened once to switch in.
 - **Offline play works.** After the first download finishes (see step 3), everything works without Wi-Fi,
   including the voice and music. Check **⚙️ Grown-ups → Settings → Offline play**: it says **Ready ✓** when
   the tablet has everything. Progress saves on the tablet and uploads to the cloud next time it's online.

@@ -1,5 +1,5 @@
 // Offline play. The service worker saves the whole app the first time it opens: code, pictures, music,
-// sounds and every narrator recording (about 35 MB). This tracks how far that has got, so the first
+// sounds and every narrator recording (about 45 MB). This tracks how far that has got, so the first
 // screen and the Grown-ups page can say when a tablet is ready to play without internet.
 import { useSyncExternalStore } from 'react';
 import { registerSW } from 'virtual:pwa-register';
@@ -65,12 +65,37 @@ async function check(firstLook: boolean) {
   timer = setTimeout(() => void check(false), 1200);
 }
 
+// A new version downloads in the background while the old one keeps running. It's switched in (which
+// reloads the page) only at a calm moment: when the app is in the background, or on the player or town
+// screen, never in the middle of a game.
+let switchToUpdate: (() => void) | null = null;
+let switching = false;
+let calmScreen = true;
+function maybeUpdate() {
+  if (!switchToUpdate || switching || !(calmScreen || document.visibilityState === 'hidden')) return;
+  switching = true;
+  // Reload once the new version has taken over, so the page runs its code (the old files are gone).
+  navigator.serviceWorker?.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+  switchToUpdate();
+}
+
+/** The app says on each screen change whether now is a good moment to switch to a new version. */
+export function setCalmScreen(calm: boolean) {
+  calmScreen = calm;
+  maybeUpdate();
+}
+
 export function startOffline() {
-  if (import.meta.env.DEV || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof caches === 'undefined') {
-    registerSW({ immediate: true });
-    return;
-  }
-  registerSW({ immediate: true, onOfflineReady: () => void check(false) });
+  const updateSW = registerSW({
+    immediate: true,
+    onOfflineReady: () => void check(false),
+    onNeedRefresh: () => {
+      switchToUpdate = () => void updateSW(true);
+      maybeUpdate();
+    },
+  });
+  document.addEventListener('visibilitychange', maybeUpdate);
+  if (import.meta.env.DEV || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof caches === 'undefined') return;
   void check(true);
   // Ask the browser to keep this app's saved files and progress even when the tablet runs low on space.
   void navigator.storage?.persist?.().then((ok) => set({ protectedStorage: ok })).catch(() => {});

@@ -76,13 +76,13 @@ to dress up their character and decorate their house.
 - Illustrated scenery: a town with drifting clouds, hills and trees behind the hub, a meadow behind the
   games and a starry night at break time; a shaded house with a smoking chimney; a shaded character
 - Recorded narrator: every prompt is spoken by a natural-sounding neural voice (Kokoro-82M, Apache-2.0),
-  recorded ahead of time. Prompts with numbers are stitched from recorded phrases and numbers in the
+  recorded ahead of time (about 7,300 clips). Prompts with numbers are stitched from recorded phrases and numbers in the
   right intonation. The tablet's own voice is still there as an option, and reads anything without a
   recording (like a kid's name)
 - Music played by a small orchestra (FluidSynth with the MuseScore General soundfont, MIT): a bouncy
   town theme, a jazzy shop, a cozy house, a light game groove and a lullaby for break time, all seamless loops
 - New sound effects made from real instrument samples (marimba, glockenspiel, harp, brass) and shaped noise
-- Everything downloads the first time the app opens (about 35 MB) and works without internet after that.
+- Everything downloads the first time the app opens (about 45 MB) and works without internet after that.
   The first screen shows the progress; Grown-ups → Settings shows "Offline play: Ready ✓"
 - The app asks the browser to protect its storage so saved progress isn't cleared when a tablet runs low on space
 
