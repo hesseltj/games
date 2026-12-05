@@ -59,6 +59,17 @@ function Hat({ hat }: { hat: NonNullable<Wear['hat']> }) {
       return <g><ellipse {...s} cx="60" cy="34" rx="46" ry="8" fill={hat.color} /><path {...s} fill={hat.color} d="M38 32 L66 -18 L82 32 Z" /><rect x="40" y="24" width="40" height="7" fill={c2} /></g>;
     case 'bow':
       return <g transform="translate(78 26)"><path {...s} fill={hat.color} d="M0 0 L-16 -10 L-16 10 Z M0 0 L16 -10 L16 10 Z" /><circle {...s} r="5" fill={c2} /></g>;
+    case 'santa':
+      return <g><path {...s} fill={hat.color} d="M26 44 Q26 6 62 4 Q92 4 104 20 Q96 28 94 44 Z" /><rect {...s} x="20" y="36" width="80" height="14" rx="7" fill={c2} /><circle {...s} cx="104" cy="21" r="8" fill={c2} /></g>;
+    case 'elf':
+      return <g><path {...s} fill={hat.color} d="M28 42 Q42 4 82 -16 Q72 12 92 42 Z" /><rect {...s} x="22" y="34" width="76" height="13" rx="6" fill={c2} /><circle {...s} cx="83" cy="-17" r="6" fill="#facc15" /></g>;
+    case 'party':
+      return <g><path {...s} fill={hat.color} d="M38 38 L60 -14 L82 38 Z" />{[[52, 26], [66, 14], [68, 30], [58, 6]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.5" fill={c2} />)}<circle {...s} cx="60" cy="-16" r="6" fill={c2} /></g>;
+    case 'tophat': {
+      // A gold second color is a buckle on a dark band (pilgrim and leprechaun hats); any other is a plain band.
+      const buckle = c2 === '#facc15';
+      return <g><ellipse {...s} cx="60" cy="38" rx="42" ry="7" fill={hat.color} /><rect {...s} x="38" y="-4" width="44" height="42" rx="3" fill={hat.color} /><rect {...s} x="38" y="22" width="44" height="9" fill={buckle ? '#1f2937' : c2} />{buckle && <rect x="53" y="20" width="14" height="13" rx="2" fill="none" stroke={c2} strokeWidth="3" />}</g>;
+    }
   }
 }
 

@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useStore } from '../data/store';
 import { balances } from '../core/economy';
 import type { Kid, ThemeId } from '../core/types';
 import { THEMES, THEME_BY_ID } from '../core/themes';
 import { CURRENCIES } from '../core/subjects';
-import { BACKDROPS, ITEMS, ITEM_BY_ID, BACKDROP_BY_ID, ROOMS, seasonsOn, type Category, type CatalogItem } from '../shop/catalog';
+import { BACKDROPS, ITEMS, ITEM_BY_ID, BACKDROP_BY_ID, ROOMS, seasonsOn, type Category, type CatalogItem, type Season } from '../shop/catalog';
 import { isUnique, priceOf, shortfall } from '../shop/logic';
 import { buy, currentPrice, isRoomUnlocked, setGoal, todaysDeal, unlockRoom } from '../shop/actions';
 import { ItemArt } from '../ui/ItemArt';
@@ -46,7 +46,10 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
   const themeOrder = [kid.favoriteTheme, ...THEMES.map((t) => t.id).filter((t) => t !== kid.favoriteTheme)];
   const seasons = seasonsOn(new Date());
   const seasonIds = new Set(seasons.map((s) => s.id));
-  const tabs = seasons.length ? [{ id: 'seasonal' as Tab, label: seasons[seasons.length - 1].name, emoji: seasons[seasons.length - 1].emoji }, ...TABS] : TABS;
+  // The seasonal tab is named after the holiday that's on (or "Holidays" when there are several).
+  const holidays = seasons.filter((s) => s.holiday);
+  const seasonTab = holidays.length > 1 ? { name: 'Holidays', emoji: '🎁' } : holidays[0] ?? seasons[seasons.length - 1];
+  const tabs = seasonTab ? [{ id: 'seasonal' as Tab, label: seasonTab.name, emoji: seasonTab.emoji }, ...TABS] : TABS;
   const items = ITEMS.filter((i) => (tab === 'seasonal' ? !!i.season && seasonIds.has(i.season) : !i.season && i.category === tab)
     && (theme === 'all' || tab === 'seasonal' || tab === 'decor' || i.theme === theme))
     .filter((i) => Object.keys(i.price).length > 0)
@@ -56,6 +59,29 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
   }
 
   const owned = (id: string) => myInv.filter((i) => i.itemId === id).length;
+  // Seasonal items in a section per season, holidays first.
+  const seasonGroups = [...holidays, ...seasons.filter((s) => !s.holiday)]
+    .map((season) => ({ season, items: items.filter((i) => i.season === season.id) }))
+    .filter((g) => g.items.length);
+
+  function card(i: CatalogItem) {
+    const n = owned(i.id);
+    const soldOut = isUnique(i.id) && n > 0;
+    return (
+      <button key={i.id} className={`shop-card ${soldOut ? 'owned' : ''} ${kid.goalItemId === i.id ? 'goal' : ''}`} onClick={() => { sfx.tap(); setSelected({ kind: 'item', id: i.id }); }}>
+        {deal.itemId === i.id && <span className="card-deal">SALE</span>}
+        {kid.goalItemId === i.id && <span className="card-goal"><Em e="⭐" /> Goal</span>}
+        <span className="shop-art"><ItemArt item={i} size={72} /></span>
+        <span className="shop-name">{i.name}</span>
+        {soldOut ? <span className="owned-tag">✓ Yours</span> : (
+          <>
+            <PriceTag price={currentPrice(kid, i.id)} wallet={wallet} />
+            {n > 0 && <span className="owned-count">You have {n}</span>}
+          </>
+        )}
+      </button>
+    );
+  }
 
   async function doBuy(sel: Selected) {
     const result = sel.kind === 'room' ? await unlockRoom(kid, sel.id as never) : await buy(kid, sel.id);
@@ -96,11 +122,6 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
         ))}
       </div>
 
-      {tab === 'seasonal' && (
-        <div className="season-note">
-          {seasons.map((s) => <span key={s.id}>{emo(s.emoji)} {s.name}: for sale until {new Date(2000, Number(s.to.slice(0, 2)) - 1, Number(s.to.slice(3))).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</span>)}
-        </div>
-      )}
       {tab !== 'rooms' && tab !== 'seasonal' && tab !== 'decor' && (
         <div className="theme-chips">
           <button className={`chip ${theme === 'all' ? 'on' : ''}`} onClick={() => setTheme('all')}>All</button>
@@ -136,24 +157,12 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
               );
             })}
           </>
-        ) : items.map((i) => {
-          const n = owned(i.id);
-          const soldOut = isUnique(i.id) && n > 0;
-          return (
-            <button key={i.id} className={`shop-card ${soldOut ? 'owned' : ''} ${kid.goalItemId === i.id ? 'goal' : ''}`} onClick={() => { sfx.tap(); setSelected({ kind: 'item', id: i.id }); }}>
-              {deal.itemId === i.id && <span className="card-deal">SALE</span>}
-              {kid.goalItemId === i.id && <span className="card-goal"><Em e="⭐" /> Goal</span>}
-              <span className="shop-art"><ItemArt item={i} size={72} /></span>
-              <span className="shop-name">{i.name}</span>
-              {soldOut ? <span className="owned-tag">✓ Yours</span> : (
-                <>
-                  <PriceTag price={currentPrice(kid, i.id)} wallet={wallet} />
-                  {n > 0 && <span className="owned-count">You have {n}</span>}
-                </>
-              )}
-            </button>
-          );
-        })}
+        ) : tab === 'seasonal' ? seasonGroups.map(({ season, items: list }) => (
+          <Fragment key={season.id}>
+            <div className="shop-section">{emo(season.emoji)} {season.name} <span>for sale until {untilDate(season)}</span></div>
+            {list.map(card)}
+          </Fragment>
+        )) : items.map(card)}
       </div>
 
       {selected && (
@@ -162,6 +171,10 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
       )}
     </div>
   );
+}
+
+function untilDate(s: Season) {
+  return new Date(2000, Number(s.to.slice(0, 2)) - 1, Number(s.to.slice(3))).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
 }
 
 function total(p: Record<string, number | undefined>) {

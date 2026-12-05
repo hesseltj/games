@@ -757,8 +757,9 @@ html.high-contrast .opt.glow { box-shadow: 0 0 0 8px #0b1233, 0 0 0 14px #ffd23f
 .area-grid { display: grid; grid-template-columns: repeat(var(--c), 36px); gap: 3px; }
 .area-grid span { width: 36px; height: 36px; background: #ffd23f; border: 2px solid var(--ink); border-radius: 3px; }
 
-.season-note { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-weight: 700; margin: 2px 0 6px; }
-.season-note span { background: #fff4dc; border-radius: 14px; padding: 4px 12px; }
+.shop-section { grid-column: 1 / -1; font-weight: 800; font-size: 20px; margin: 10px 2px -4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.shop-section:first-child { margin-top: 0; }
+.shop-section span { font-size: 14px; font-weight: 700; opacity: 0.7; }
 /* World skins */
 .skin-map { background: linear-gradient(180deg, #f6e7c8, #efd9ae 60%, #e6c992); }
 .skin-time { background: linear-gradient(180deg, #e9e3ff, #f7f1e3 60%, #efe2c4); }
