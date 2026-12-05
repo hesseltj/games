@@ -17,6 +17,8 @@ import { Gifts } from './Gifts';
 import { sfx } from '../audio/sfx';
 import { speak } from '../audio/speech';
 import { setAudioSetting, useAudioSetting } from '../audio/settings';
+import { Em, emo } from '../ui/Obj';
+import { Scenery } from '../ui/Scenery';
 
 export type HubTarget = 'shop' | 'house' | 'wardrobe' | 'badges' | 'creatures';
 
@@ -35,7 +37,8 @@ export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (
   const go = (t: HubTarget) => () => { sfx.tap(); onGo(t); };
 
   return (
-    <div className="screen hub" style={{ background: `linear-gradient(180deg, #bfe3ff 0%, ${theme.bg} 55%, ${theme.bg} 100%)` }}>
+    <div className="screen hub" style={{ background: `linear-gradient(180deg, #8fcfff 0%, #cdeeff 45%, ${theme.bg} 100%)` }}>
+      <Scenery kind="town" />
       <div className="topbar">
         <div className="topbar-left">
           <button className="player-chip" onClick={() => { sfx.tap(); onSwitch(); }} aria-label="Switch player">
@@ -43,25 +46,25 @@ export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (
             <span>{kid.name}</span>
           </button>
           <button className="level-chip" onClick={go('badges')} aria-label={`Level ${level.level}`}>
-            <span className="level-star">⭐<b>{level.level}</b></span>
+            <span className="level-star"><Em e="⭐" /><b>{level.level}</b></span>
             <span className="xp-bar small"><span style={{ width: `${level.progress * 100}%` }} /></span>
           </button>
           <button className={`streak-chip ${streak.playedToday ? 'lit' : ''}`} onClick={() => {
             sfx.tap();
             speak(streak.current === 0 ? 'Play today to start a streak!' : streak.playedToday ? `${streak.current} days in a row! Great job!` : `You have a ${streak.current} day streak. Play today to keep it going!`);
-          }} aria-label="Streak">🔥 {streak.current}</button>
+          }} aria-label="Streak"><Em e="🔥" /> {streak.current}</button>
         </div>
         <div className="topbar-right">
-          <button className="icon-btn music-btn" onClick={() => setAudioSetting('music', !music)} aria-label={music ? 'Music off' : 'Music on'}>{music ? '🎵' : '🔇'}</button>
+          <button className="icon-btn music-btn" onClick={() => setAudioSetting('music', !music)} aria-label={music ? 'Music off' : 'Music on'}>{emo(music ? '🎵' : '🔇')}</button>
           <WalletBar wallet={wallet} />
         </div>
       </div>
 
       <button className={`quest ${quest.done ? 'done' : ''}`} onClick={() => { sfx.tap(); if (quest.done && pending.some((p) => p.kind === 'quest')) setGifts(true); else speak(quest.say); }}>
-        <span className="quest-label">📜 Today’s quest</span>
-        <span className="quest-text">{quest.text}</span>
+        <span className="quest-label"><Em e="📜" /> Today’s quest</span>
+        <span className="quest-text">{emo(quest.text)}</span>
         <span className="quest-bar"><span style={{ width: `${(quest.progress / quest.goal) * 100}%` }} /></span>
-        <span className="quest-count">{quest.done ? '✅' : `${quest.progress}/${quest.goal}`}</span>
+        <span className="quest-count">{emo(quest.done ? '✅' : `${quest.progress}/${quest.goal}`)}</span>
       </button>
 
       <div className="hub-scene">
@@ -70,14 +73,14 @@ export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (
         <button className="hub-kid bob" onClick={go('wardrobe')} aria-label="My closet"><KidAvatar kid={kid} size={110} /></button>
         {pending.length > 0 && (
           <button className="present wiggle" onClick={() => { sfx.shake(); setGifts(true); }} aria-label="Open presents">
-            🎁<span className="present-count">{pending.length}</span>
+            <Em e="🎁" /><span className="present-count">{pending.length}</span>
           </button>
         )}
         <div className="hub-left">
-          <button className="hub-sign shop" onClick={go('shop')}>🛍️ Shop</button>
+          <button className="hub-sign shop" onClick={go('shop')}><Em e="🛍️" /> Shop</button>
           {goal ? (
             <button className="goal-card" onClick={go('shop')}>
-              <span className="goal-label">⭐ Saving for</span>
+              <span className="goal-label"><Em e="⭐" /> Saving for</span>
               <ItemArt item={goal} size={54} />
               <span className="goal-bar"><span style={{ width: `${Math.round(progress * 100)}%` }} /></span>
               {progress >= 1 && <span className="goal-ready">Ready to buy!</span>}
@@ -85,17 +88,17 @@ export function Hub({ kid, onSubject, onSwitch, onGo }: { kid: Kid; onSubject: (
           ) : null}
         </div>
         <div className="hub-right">
-          <button className="hub-sign" onClick={go('house')}>🏠 My House</button>
-          <button className="hub-sign" onClick={go('wardrobe')}>👕 Closet</button>
-          <button className="hub-sign" onClick={go('badges')}>🏅 Badges{newBadges.length > 0 && <span className="dot-new">{newBadges.length}</span>}</button>
-          <button className="hub-sign" onClick={go('creatures')}>📖 Creatures</button>
+          <button className="hub-sign" onClick={go('house')}><Em e="🏠" /> My House</button>
+          <button className="hub-sign" onClick={go('wardrobe')}><Em e="👕" /> Closet</button>
+          <button className="hub-sign" onClick={go('badges')}><Em e="🏅" /> Badges{newBadges.length > 0 && <span className="dot-new">{newBadges.length}</span>}</button>
+          <button className="hub-sign" onClick={go('creatures')}><Em e="📖" /> Creatures</button>
         </div>
       </div>
 
       <div className="subject-row">
         {SUBJECTS.map((s) => (
           <button key={s.id} className="subject-tile" style={{ background: s.color }} onClick={() => { sfx.tap(); onSubject(s.id); }}>
-            <span className="subject-emoji">{s.emoji}</span>
+            <span className="subject-emoji">{emo(s.emoji)}</span>
             <span className="subject-name">{s.name}</span>
           </button>
         ))}

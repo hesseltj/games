@@ -1,0 +1,7 @@
+{
+  "home": {"file": "home.mp3", "loopStart": 0.5, "loopEnd": 33.78, "gain": 0.62},
+  "game": {"file": "game.mp3", "loopStart": 0.5, "loopEnd": 33.14, "gain": 0.5},
+  "shop": {"file": "shop.mp3", "loopStart": 0.5, "loopEnd": 37.62, "gain": 0.6},
+  "house": {"file": "house.mp3", "loopStart": 0.5, "loopEnd": 43.38, "gain": 0.58},
+  "calm": {"file": "calm.mp3", "loopStart": 0.5, "loopEnd": 44.66, "gain": 0.6}
+}

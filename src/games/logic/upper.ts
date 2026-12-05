@@ -3,7 +3,7 @@ import { choiceCount, emo, numberChoices, pickOne, question, txt } from '../shar
 import type { ChoiceGen, OptContent } from '../shared/types';
 import { buildPattern } from './patternTrain';
 
-const NAMES = ['Ava', 'Ben', 'Cara', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivy', 'Jon', 'Kai', 'Lu', 'Max', 'Nia', 'Omar', 'Pia'];
+const NAMES = ['Ava', 'Ben', 'Cara', 'Dev', 'Eli', 'Nia'];
 const TRAITS = [
   { more: 'taller', most: 'tallest', least: 'shortest' },
   { more: 'older', most: 'oldest', least: 'youngest' },

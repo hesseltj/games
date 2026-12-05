@@ -7,6 +7,7 @@ import { dailyMinutes, needsHelp, subjectReport, weeklyStats, type SkillRow } fr
 import { levelInfo, playedDays, streakInfo, totalXp } from '../core/progress';
 import { dayKey } from '../core/random';
 import { Avatar } from '../ui/Avatar';
+import { Em, emo } from '../ui/Obj';
 
 /** The grown-ups' progress report: where each kid is and how they're doing. */
 export function ParentReport() {
@@ -49,12 +50,12 @@ function KidReport({ kid }: { kid: Kid }) {
       </div>
 
       <section className="card">
-        <h3>💡 Needs a little help</h3>
+        <h3><Em e="💡" /> Needs a little help</h3>
         {help.length === 0 ? <p>Nothing stands out. Every skill they’ve practiced is going well (60% or better on the first try).</p> : (
           <ul className="help-list">
             {help.slice(0, 6).map((r) => (
               <li key={r.skill.id}>
-                <b>{SUBJECT_BY_ID[r.skill.subject].emoji} {r.skill.name}</b> ({GRADE_LABEL[r.skill.grade]}): {Math.round((r.accuracy ?? 0) * 100)}% right first try over the last {r.answered} answers
+                <b>{emo(SUBJECT_BY_ID[r.skill.subject].emoji)} {r.skill.name}</b> ({GRADE_LABEL[r.skill.grade]}): {Math.round((r.accuracy ?? 0) * 100)}% right first try over the last {r.answered} answers
               </li>
             ))}
           </ul>
@@ -64,15 +65,15 @@ function KidReport({ kid }: { kid: Kid }) {
 
       <div className="chart-row">
         <section className="card">
-          <h3>⏱️ Minutes played, last 7 days</h3>
+          <h3><Em e="⏱️" /> Minutes played, last 7 days</h3>
           <BarChart data={days.map((d) => ({ label: d.label, value: d.minutes, tip: `${d.label}: ${d.minutes} min, ${d.rounds} rounds` }))} unit="min" />
         </section>
         <section className="card">
-          <h3>📈 Rounds per week</h3>
+          <h3><Em e="📈" /> Rounds per week</h3>
           <BarChart data={weeks.map((w) => ({ label: w.label, value: w.rounds, tip: `Week of ${w.label}: ${w.rounds} rounds, ${w.accuracy === null ? 'no answers' : `${Math.round(w.accuracy * 100)}% right first try`}` }))} unit="" />
         </section>
         <section className="card">
-          <h3>🎯 Right on the first try, per week</h3>
+          <h3><Em e="🎯" /> Right on the first try, per week</h3>
           <BarChart data={weeks.map((w) => ({ label: w.label, value: w.accuracy === null ? 0 : Math.round(w.accuracy * 100), empty: w.accuracy === null, tip: `Week of ${w.label}: ${w.accuracy === null ? 'no answers' : `${Math.round(w.accuracy * 100)}%`}` }))} unit="%" max={100} />
         </section>
       </div>
@@ -117,7 +118,7 @@ function SubjectCard({ kid, subject }: { kid: Kid; subject: Subject }) {
   return (
     <section className="card subject-card">
       <button className="subject-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="subject-title">{info.emoji} {info.name}</span>
+        <span className="subject-title">{emo(info.emoji)} {info.name}</span>
         <span className="subject-sum">
           Working on <b>{GRADE_LABEL[r.workingGrade]}</b> · {r.masteredAtGrade} of {r.totalAtGrade} skills mastered
         </span>

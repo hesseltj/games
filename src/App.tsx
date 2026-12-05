@@ -17,6 +17,7 @@ import { Creatures } from './screens/Creatures';
 import { setSong, type SongId } from './audio/music';
 import { BreakTime } from './screens/BreakTime';
 import { minutesLeft } from './core/report';
+import { Em } from './ui/Obj';
 
 type Screen =
   | { name: 'profiles' }
@@ -72,7 +73,7 @@ export function App() {
     setScreen({ name: 'hub' });
   }
 
-  if (!loaded) return <div className="screen loading">🏠</div>;
+  if (!loaded) return <div className="screen loading"><Em e="🏠" /></div>;
 
   if (screen.name === 'parents') {
     return <Parents onDone={() => setScreen({ name: 'profiles' })} />;

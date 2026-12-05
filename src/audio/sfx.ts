@@ -1,54 +1,58 @@
-// Small synthesized sound effects, so the app needs no audio files and works offline.
+// Sound effects: short clips made from real instrument samples and shaped noise (tools/sfx/make_sfx.py),
+// played through Web Audio with a little pitch variety so repeated sounds never feel robotic.
+import { audioCtx, bufferNow, buses, loadBuffer, onUnlock } from './engine';
 import { getAudioSetting } from './settings';
 
-let ctx: AudioContext | null = null;
+export { unlockAudio, audioCtx as audioContext } from './engine';
 
-export function audioContext() {
-  return ctx;
-}
+export const SFX_NAMES = [
+  'tap', 'pop', 'correct', 'boop', 'coin', 'fanfare', 'levelup', 'sparkle', 'shake', 'open', 'combo', 'cheer',
+  'whoosh', 'select', 'card', 'wrong', 'hop', 'star',
+] as const;
+export type SfxName = (typeof SFX_NAMES)[number];
 
-export function unlockAudio() {
-  if (!ctx) {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return;
-    ctx = new AC();
-  }
-  if (ctx.state === 'suspended') ctx.resume();
-}
+const url = (n: SfxName) => `${import.meta.env.BASE_URL}audio/sfx/${n}.mp3`;
 
-function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', vol = 0.18, slideTo?: number) {
-  if (!ctx || !getAudioSetting('sounds')) return;
-  const t0 = ctx.currentTime + start;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t0);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-  gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t0);
-  osc.stop(t0 + dur + 0.02);
+onUnlock(() => SFX_NAMES.forEach((n) => void loadBuffer(url(n))));
+
+const lastAt = new Map<SfxName, number>();
+/** Plays a sound. `rate` changes pitch; `jitter` adds a random pitch wobble; `gain` is 0–1+. */
+export function play(name: SfxName, { rate = 1, jitter = 0, gain = 1, delay = 0 }: { rate?: number; jitter?: number; gain?: number; delay?: number } = {}) {
+  if (!getAudioSetting('sounds')) return;
+  const c = audioCtx();
+  const b = buses();
+  if (!c || !b || c.state !== 'running') return;
+  // The same sound fired twice in one moment just doubles the volume.
+  const now = performance.now();
+  if (now - (lastAt.get(name) ?? -1e9) < 35) return;
+  lastAt.set(name, now);
+  const buf = bufferNow(url(name));
+  if (!buf) return;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * jitter);
+  const g = c.createGain();
+  g.gain.value = gain;
+  src.connect(g).connect(b.sfx);
+  src.start(c.currentTime + delay);
 }
 
 export const sfx = {
-  tap: () => tone(660, 0, 0.06, 'triangle', 0.08),
-  pop: () => { tone(500, 0, 0.12, 'sine', 0.25, 1400); },
-  correct: () => { tone(784, 0.05, 0.12, 'triangle'); tone(1047, 0.15, 0.2, 'triangle'); },
-  boop: () => tone(300, 0, 0.18, 'sine', 0.12, 220),
-  coin: () => [0, 0.08, 0.16, 0.24, 0.32].forEach((t, i) => tone(988 + i * 120, t, 0.1, 'square', 0.05)),
-  fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, i === 3 ? 0.45 : 0.14, 'triangle', 0.15)),
-  levelUp: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.09, i === 5 ? 0.6 : 0.12, 'triangle', 0.14)),
-  sparkle: () => [1568, 1760, 2093, 2349, 2637].forEach((f, i) => tone(f, i * 0.05, 0.12, 'sine', 0.06)),
-  shake: () => [0, 0.1, 0.2].forEach((t) => tone(180, t, 0.07, 'square', 0.05)),
-  open: () => { tone(300, 0, 0.25, 'sawtooth', 0.05, 900); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.2 + i * 0.07, 0.2, 'triangle', 0.12)); },
-  combo: () => [880, 1109, 1319].forEach((f, i) => tone(f, i * 0.06, 0.1, 'square', 0.05)),
-  /** A little "yay!": a rising slide-whistle, a chord stab and sparkles. */
-  cheer: () => {
-    tone(500, 0, 0.35, 'sine', 0.12, 1500);
-    [523, 659, 784].forEach((f) => tone(f, 0.3, 0.35, 'sawtooth', 0.04));
-    [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.35 + i * 0.05, 0.1, 'sine', 0.05));
-  },
-  whoosh: () => tone(200, 0, 0.3, 'sawtooth', 0.04, 1200),
+  tap: () => play('tap', { jitter: 0.04, gain: 0.7 }),
+  pop: () => play('pop', { jitter: 0.1 }),
+  correct: () => play('correct'),
+  boop: () => play('wrong', { gain: 0.8 }),
+  coin: () => play('coin', { jitter: 0.05 }),
+  fanfare: () => play('fanfare'),
+  levelUp: () => play('levelup'),
+  sparkle: () => play('sparkle', { jitter: 0.05 }),
+  shake: () => play('shake', { jitter: 0.06 }),
+  open: () => play('open'),
+  combo: () => play('combo'),
+  cheer: () => play('cheer'),
+  whoosh: () => play('whoosh', { jitter: 0.08 }),
+  select: () => play('select', { jitter: 0.03 }),
+  card: () => play('card', { jitter: 0.04, gain: 0.8 }),
+  hop: () => play('hop', { jitter: 0.06 }),
+  star: (i = 0) => play('star', { rate: 1 + i * 0.12 }),
 };

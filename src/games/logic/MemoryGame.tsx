@@ -10,6 +10,7 @@ import { speak, stopSpeaking } from '../../audio/speech';
 import { sfx } from '../../audio/sfx';
 import { GameTopBar } from '../shared/GameTopBar';
 import type { GameProps } from '../shared/ChoiceGame';
+import { emo } from '../../ui/Obj';
 import { PAIRS_BY_SKILL, isSlip, makeBoard, type MemoryBoard } from './memory';
 
 /** Memory Flip: each pair found is one "answer" for the round. */
@@ -74,7 +75,7 @@ function MemoryRound({ kid, onFinish, onQuit, board }: GameProps & { board: Memo
             <button key={i} className={`mcard ${up ? 'up' : ''} ${matched.has(i) ? 'matched' : ''}`} onClick={() => flip(i)} aria-label={up ? c : 'card'}>
               <span className="mcard-inner">
                 <span className="mcard-back">?</span>
-                <span className="mcard-front">{c}</span>
+                <span className="mcard-front">{emo(c)}</span>
               </span>
             </button>
           );

@@ -7,6 +7,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { lineCells, matchWord, searchPuzzle, type SearchPuzzle } from './wordSearch';
+import { emo } from '../../ui/Obj';
 
 export const SEARCHES_PER_ROUND = 3;
 
@@ -84,7 +85,7 @@ export function WordSearchGame({ kid, onFinish, onQuit }: GameProps) {
         </div>
         {!p.letter && (
           <ul className="ws-list">
-            {p.words.map((w) => <li key={w.word} className={found.has(w.word) ? 'got' : ''}>{found.has(w.word) ? '✅' : '🔍'} {w.word}</li>)}
+            {p.words.map((w) => <li key={w.word} className={found.has(w.word) ? 'got' : ''}>{emo(found.has(w.word) ? '✅' : '🔍')} {w.word}</li>)}
           </ul>
         )}
         {p.letter && <div className="ws-count">{found.size} / {total}</div>}

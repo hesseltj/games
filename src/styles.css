@@ -783,7 +783,7 @@ html.high-contrast .opt.glow { box-shadow: 0 0 0 8px #0b1233, 0 0 0 14px #ffd23f
 /* ---- Missing Letter Monster ---- */
 .skin-monster { background: linear-gradient(180deg, #e8dcff, #f7f2ff 60%, #d8f5d0); }
 .skin-monster .np-display-emoji b { font-size: clamp(30px, 5vw, 48px); letter-spacing: 6px; font-family: var(--font); }
-.skin-monster .np-prompt::before { content: '👾'; font-size: 64px; animation: bob 1.4s ease-in-out infinite; }
+.skin-monster .np-prompt::before { content: ''; display: block; width: 1.1em; height: 1.1em; font-size: 64px; background: url('/img/obj/1f47e.webp') center / contain no-repeat; animation: bob 1.4s ease-in-out infinite; }
 /* ---- Fact or Fib ---- */
 .skin-lab { background: linear-gradient(180deg, #dff8f3, #f3fffc 60%, #e9f0ff); }
 .skin-lab .np-display-emoji b { font-size: clamp(22px, 3.6vw, 34px); max-width: 760px; text-align: center; line-height: 1.25; }
@@ -888,4 +888,52 @@ html.high-contrast .opt.glow { box-shadow: 0 0 0 8px #0b1233, 0 0 0 14px #ffd23f
   .seq-game.order .seq-card, .seq-game.order .seq-slot { min-width: 62px; min-height: 66px; padding: 2px 4px; }
   .seq-game.order .seq-emoji, .seq-game.order .seq-slot .seq-emoji { font-size: 32px; }
   .seq-game.order .seq-text { font-size: 12px; }
+}
+
+/* ---------- Offline play ---------- */
+.offline-note { margin: 18px auto 0; max-width: 420px; padding: 10px 16px; border-radius: 18px; background: #ffffffd9; box-shadow: 0 4px 14px #0001; font-weight: 700; font-size: 15px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.offline-note.ready { background: #e3f9e5; color: #1d6b2c; animation: bubble-in 0.4s ease-out; }
+.offline-bar { display: block; height: 8px; border-radius: 8px; background: #0001; overflow: hidden; }
+.offline-bar > span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #5b8def, #7ad3ff); transition: width 0.6s ease; }
+.offline-status p { margin: 4px 0; }
+
+/* ---------- 3D pictures ---------- */
+.obj { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.obj-inline { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* ---------- Scenery ---------- */
+.screen { isolation: isolate; }
+.scenery { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.scenery-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.scenery .cloud { animation: drift 46s ease-in-out infinite alternate; }
+.scenery .cloud.drift-b { animation-duration: 60s; animation-delay: -20s; }
+.scenery .cloud.drift-c { animation-duration: 52s; animation-delay: -35s; }
+@keyframes drift { from { translate: -60px 0; } to { translate: 60px 0; } }
+.scenery .twinkle { animation: twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.scenery .twinkle.t1 { animation-delay: -1s; }
+.scenery .twinkle.t2 { animation-delay: -2s; }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+html.reduce-motion .scenery .cloud, html.reduce-motion .scenery .twinkle { animation: none; }
+.house .smoke circle { animation: smoke 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.house .smoke circle:nth-child(2) { animation-delay: -1.3s; }
+.house .smoke circle:nth-child(3) { animation-delay: -2.6s; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(-6px, 16px) scale(0.5); } 30% { opacity: 0.8; } 100% { opacity: 0; transform: translate(10px, -14px) scale(1.3); } }
+html.reduce-motion .house .smoke circle { animation: none; }
+
+/* Short screens (small tablets in landscape, small phones): keep every answer on screen. */
+@media (max-height: 640px) and (orientation: landscape) {
+  .np-display-emoji span { font-size: clamp(48px, 14vh, 86px); }
+  .skin-monster .np-prompt::before { font-size: 42px; }
+  .np-prompt { min-height: 0; gap: 6px; }
+  .np-text { font-size: clamp(20px, 4.4vh, 30px); }
+  .opt.lg { --size: clamp(118px, 22vh, 170px); }
+  .opt.md { --size: clamp(110px, 20vh, 160px); }
+  .opt.sm { --size: clamp(100px, 18vh, 150px); }
+}
+@media (max-width: 480px) and (max-height: 700px) {
+  .np-display-emoji span { font-size: 56px; }
+  .np-display-emoji { padding: 4px 18px; }
+  .np-prompt { min-height: 0; }
+  .opt.lg, .opt.md { --size: 34vw; }
+  .opt.sm { --size: 32vw; }
 }

@@ -25,26 +25,32 @@ Send it to yourself in a text or email so you can tap it on each tablet instead 
 1. Open **Chrome** on the tablet and go to your app's address (tap the link you texted or emailed yourself).
 2. Tap **⋮** (top right) → **Install app** (on some tablets: **Add to Home screen** → **Install**).
 3. Close Chrome. Open **Brainy Town** from the home screen. It opens full-screen like any app.
+4. **Stay on Wi-Fi for a few minutes the first time.** The app downloads all its pictures, music and
+   voice recordings (about 35 MB) so it can work without internet. The first screen shows
+   "Getting ready to play without internet… 45%" and then "✅ Ready to play without internet!".
+   Kids can start playing right away while it downloads.
 
 **If you set up cloud backup:**
 
-4. On the first screen ("What's your name?"), tap **⚙️ Grown-ups: restore players from cloud backup** at the bottom.
-5. Answer the grown-ups question, then under **Cloud backup** enter your family email and password and tap **Sign in**.
-6. When it says **Up to date ✓**, tap **←**. All the players appear.
-7. Hand the tablet to its owner and have them **tap their own picture**. From then on the tablet opens straight to them.
+5. On the first screen ("What's your name?"), tap **⚙️ Grown-ups: restore players from cloud backup** at the bottom.
+6. Answer the grown-ups question, then under **Cloud backup** enter your family email and password and tap **Sign in**.
+7. When it says **Up to date ✓**, tap **←**. All the players appear.
+8. Hand the tablet to its owner and have them **tap their own picture**. From then on the tablet opens straight to them.
 
 **If you didn't set up cloud backup:** just type the kid's name on the first screen and make their character.
 
 ## Step 4: Set up each tablet (optional, 2 minutes)
 
 In **⚙️ Grown-ups → Settings** on each tablet:
-- **Voice:** pick the voice your kid likes best and tap **▶ Test voice**. Voices marked "Natural" or "Enhanced" usually sound best.
+- **Voice:** the **Brainy Town narrator** is the default. It's recorded, sounds natural and works offline.
+  It leaves names out, since it can't say them. You can pick one of the tablet's own voices instead,
+  which can say names but sounds more robotic.
 - **Daily play time:** set a limit if you want one, for example 30 minutes.
 - **Music during games:** turn it off if a kid finds it distracting. The voice always stays on.
 
-### Get the best voice on Android
+### Get a better tablet voice on Android (only if you don't use the narrator)
 
-The spoken instructions use the tablet's built-in voice. For the nicest one:
+If you chose one of the tablet's own voices, for the nicest one:
 1. Open the tablet's **Settings** → search for **Text-to-speech**.
 2. Set **Preferred engine** to **Speech Services by Google**. If it's missing, install it from the Play Store.
 3. Tap the ⚙️ next to it → **Install voice data** → **English (United States)** → download a voice and pick your favorite.
@@ -53,7 +59,10 @@ The spoken instructions use the tablet's built-in voice. For the nicest one:
 ## Good to know
 
 - **Updates are automatic.** When a new version is published, close the app completely and reopen it. If it still looks old, close and reopen once more.
-- **Offline play works.** Once installed and opened online once, games work without Wi-Fi. Progress saves on the tablet and uploads to the cloud next time it's online.
+- **Offline play works.** After the first download finishes (see step 3), everything works without Wi-Fi,
+  including the voice and music. Check **⚙️ Grown-ups → Settings → Offline play**: it says **Ready ✓** when
+  the tablet has everything. Progress saves on the tablet and uploads to the cloud next time it's online.
+  Updates download the same way, in the background, next time the tablet is online.
 - **Google Family Link:** if the tablets are managed by Family Link, you may need to allow Chrome, or approve the site, in the Family Link app first.
 - **Amazon Fire tablets** don't come with Chrome. Use the built-in **Silk** browser: open the address, then open the menu → **Add to Home**.
 - **Don't clear Chrome's data or uninstall the app** on a tablet without cloud backup, or that kid's progress is lost. With cloud backup, just sign in again.

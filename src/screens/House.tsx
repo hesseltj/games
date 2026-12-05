@@ -6,6 +6,7 @@ import { defaultRoom, equip, isRoomUnlocked, roomId } from '../shop/actions';
 import { ItemArt } from '../ui/ItemArt';
 import { InvArt } from '../ui/InvArt';
 import { sfx } from '../audio/sfx';
+import { Em, emo } from '../ui/Obj';
 
 const UNIT = 0.14; // item size as a share of room width
 
@@ -102,19 +103,19 @@ export function House({ kid, onBack, onShop }: { kid: Kid; onBack: () => void; o
   return (
     <div className="screen house-screen">
       <div className="topbar">
-        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home">🏠</button>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home"><Em e="🏠" /></button>
         <div className="tabs room-tabs">
           {ROOMS.map((r) => {
             const open = isRoomUnlocked(kid.id, r.type);
             return (
               <button key={r.type} className={`tab ${type === r.type ? 'on' : ''} ${open ? '' : 'locked'}`}
                 onClick={() => { sfx.tap(); if (open) setType(r.type); else onShop(); }}>
-                {open ? r.emoji : '🔒'} {r.name}
+                {emo(open ? r.emoji : '🔒')} {r.name}
               </button>
             );
           })}
         </div>
-        <button className="icon-btn" onClick={() => { sfx.tap(); onShop(); }} aria-label="Shop">🛍️</button>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onShop(); }} aria-label="Shop"><Em e="🛍️" /></button>
       </div>
 
       <div className="room-wrap" onPointerDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
@@ -137,11 +138,11 @@ export function House({ kid, onBack, onShop }: { kid: Kid; onBack: () => void; o
           })}
           {sel && !drag && (
             <div className="item-tools" style={{ left: `${clamp(sel.p.x, 12, 88)}%`, top: `${Math.max(sel.p.y - 30, 2)}%` }}>
-              <button onClick={() => { sfx.tap(); update(room.placements.map((q) => (q.inv === sel.p.inv ? { ...q, flip: !q.flip } : q))); }} aria-label="Flip">↔️</button>
+              <button onClick={() => { sfx.tap(); update(room.placements.map((q) => (q.inv === sel.p.inv ? { ...q, flip: !q.flip } : q))); }} aria-label="Flip"><Em e="↔️" /></button>
               {sel.item.category === 'pets' && (
-                <button onClick={() => { sfx.correct(); equip(kid, { buddy: sel.p.inv }); }} aria-label="Make buddy">{kid.equipped?.buddy === sel.p.inv ? '💖' : '🤍'}</button>
+                <button onClick={() => { sfx.correct(); equip(kid, { buddy: sel.p.inv }); }} aria-label="Make buddy">{emo(kid.equipped?.buddy === sel.p.inv ? '💖' : '🤍')}</button>
               )}
-              <button onClick={() => { sfx.boop(); update(room.placements.filter((q) => q.inv !== sel.p.inv)); setSelected(null); }} aria-label="Put away">📦</button>
+              <button onClick={() => { sfx.boop(); update(room.placements.filter((q) => q.inv !== sel.p.inv)); setSelected(null); }} aria-label="Put away"><Em e="📦" /></button>
             </div>
           )}
         </div>
@@ -150,8 +151,8 @@ export function House({ kid, onBack, onShop }: { kid: Kid; onBack: () => void; o
       <div className="drawer">
         {!info.outdoor && (
           <div className="drawer-btns">
-            <button className={`chip ${picker === 'wallpaper' ? 'on' : ''}`} onClick={() => { sfx.tap(); setPicker(picker === 'wallpaper' ? null : 'wallpaper'); }}>🎨 Walls</button>
-            <button className={`chip ${picker === 'floor' ? 'on' : ''}`} onClick={() => { sfx.tap(); setPicker(picker === 'floor' ? null : 'floor'); }}>🟫 Floor</button>
+            <button className={`chip ${picker === 'wallpaper' ? 'on' : ''}`} onClick={() => { sfx.tap(); setPicker(picker === 'wallpaper' ? null : 'wallpaper'); }}><Em e="🎨" /> Walls</button>
+            <button className={`chip ${picker === 'floor' ? 'on' : ''}`} onClick={() => { sfx.tap(); setPicker(picker === 'floor' ? null : 'floor'); }}><Em e="🟫" /> Floor</button>
           </div>
         )}
         <div className="drawer-items">
@@ -166,7 +167,7 @@ export function House({ kid, onBack, onShop }: { kid: Kid; onBack: () => void; o
             </button>
           )) : (
             <button className="drawer-card empty" onClick={() => { sfx.tap(); onShop(); }}>
-              <span style={{ fontSize: 36 }}>🛍️</span><span>{info.outdoor ? 'Buy yard things with 🍃 Leaves!' : 'Get more stuff in the shop!'}</span>
+              <span style={{ fontSize: 36 }}><Em e="🛍️" /></span><span>{emo(info.outdoor ? 'Buy yard things with 🍃 Leaves!' : 'Get more stuff in the shop!')}</span>
             </button>
           )}
         </div>

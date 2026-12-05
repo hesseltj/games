@@ -6,6 +6,7 @@ import { GRADES, GRADE_LABEL, type AvatarConfig, type Grade, type Kid, type Them
 import { uid } from '../core/random';
 import { saveKid } from '../data/store';
 import { sfx } from '../audio/sfx';
+import { Em, emo } from '../ui/Obj';
 
 type Step = 'name' | 'grade' | 'theme' | 'look';
 
@@ -38,7 +39,7 @@ export function NewKid({ onDone, onCancel, onParents }: { onDone: (id: string) =
           <input className="name-input" value={name} maxLength={14} autoFocus placeholder="Type a name"
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && setStep('grade')} />
           <button className="big-btn" disabled={!name.trim()} onClick={() => { tap(); setStep('grade'); }}>Next →</button>
-          <button className="grownups-btn inline" onClick={() => { tap(); onParents(); }}>⚙️ Grown-ups: restore players from cloud backup</button>
+          <button className="grownups-btn inline" onClick={() => { tap(); onParents(); }}><Em e="⚙️" /> Grown-ups: restore players from cloud backup</button>
         </div>
       )}
 
@@ -61,7 +62,7 @@ export function NewKid({ onDone, onCancel, onParents }: { onDone: (id: string) =
             {THEMES.map((t) => (
               <button key={t.id} className={`theme-card ${theme === t.id ? 'sel' : ''}`} style={{ background: t.bg, borderColor: theme === t.id ? t.accent : 'transparent' }}
                 onClick={() => { tap(); setTheme(t.id); }}>
-                <span className="theme-emoji">{t.emoji}</span>
+                <span className="theme-emoji">{emo(t.emoji)}</span>
                 <span>{t.name}</span>
               </button>
             ))}
@@ -74,7 +75,7 @@ export function NewKid({ onDone, onCancel, onParents }: { onDone: (id: string) =
         <div className="panel look">
           <h2>Make your character</h2>
           <LookEditor avatar={avatar} onChange={setAvatar} />
-          <button className="big-btn go" onClick={() => { sfx.fanfare(); finish(); }}>All done! 🎉</button>
+          <button className="big-btn go" onClick={() => { sfx.fanfare(); finish(); }}>All done! <Em e="🎉" /></button>
         </div>
       )}
     </div>

@@ -7,6 +7,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { pizzaQuestion, type PizzaQuestion } from './pizza';
+import { emo } from '../../ui/Obj';
 
 const OUT = '#2d3a6b';
 
@@ -58,14 +59,14 @@ export function PizzaGame({ kid, onFinish, onQuit }: GameProps) {
   return (
     <div className="screen pizza-game">
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.say, 'question')} />
-      <div className="np-text center">{q.prompt}</div>
+      <div className="np-text center">{emo(q.prompt)}</div>
       <div className="pizza-body">
         <svg className={`pizza ${done ? 'done' : ''}`} viewBox="0 0 200 200">
           <circle cx="100" cy="100" r="97" fill="#e0a458" stroke={OUT} strokeWidth="4" />
           {slices.map((s, i) => (
             <g key={i} onClick={() => toggle(i)} className="slice">
               <path d={s.d} fill={on.has(i) ? '#ffd166' : '#f6d6a0'} stroke={OUT} strokeWidth="3" strokeLinejoin="round" />
-              {on.has(i) && <text x={s.cx} y={s.cy + 9} textAnchor="middle" fontSize={q.slices > 8 ? 16 : 24}>🔴</text>}
+              {on.has(i) && <Pepperoni x={s.cx} y={s.cy} r={q.slices > 8 ? 7 : 10} />}
             </g>
           ))}
         </svg>
@@ -76,5 +77,19 @@ export function PizzaGame({ kid, onFinish, onQuit }: GameProps) {
       </div>
       <GameBuddy kid={kid} mood={done ? 'cheer' : 'idle'} line={fb.said} />
     </div>
+  );
+}
+
+/** A slice of pepperoni, drawn so it looks the same on every device. */
+function Pepperoni({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y + r * 0.12} r={r} fill="#8f1d14" opacity="0.35" />
+      <circle cx={x} cy={y} r={r} fill="#c8352a" stroke="#9e2219" strokeWidth={r * 0.14} />
+      <circle cx={x - r * 0.35} cy={y - r * 0.25} r={r * 0.16} fill="#f6c3a8" opacity="0.85" />
+      <circle cx={x + r * 0.3} cy={y + r * 0.2} r={r * 0.13} fill="#f6c3a8" opacity="0.8" />
+      <circle cx={x + r * 0.1} cy={y - r * 0.45} r={r * 0.1} fill="#f6c3a8" opacity="0.75" />
+      <ellipse cx={x - r * 0.3} cy={y - r * 0.5} rx={r * 0.35} ry={r * 0.14} fill="#fff" opacity="0.35" />
+    </g>
   );
 }

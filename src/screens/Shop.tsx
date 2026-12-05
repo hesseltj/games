@@ -15,6 +15,7 @@ import { wearFor } from '../ui/KidAvatar';
 import { Confetti } from '../ui/Confetti';
 import { sfx } from '../audio/sfx';
 import { speak } from '../audio/speech';
+import { Em, emo } from '../ui/Obj';
 
 type Tab = Category | 'rooms' | 'seasonal';
 const TABS: { id: Tab; label: string; emoji: string }[] = [
@@ -73,8 +74,8 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
     <div className="screen shop">
       {celebrate > 0 && <Confetti key={celebrate} count={50} />}
       <div className="topbar">
-        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home">🏠</button>
-        <h1 className="title small">🛍️ Shop</h1>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home"><Em e="🏠" /></button>
+        <h1 className="title small"><Em e="🛍️" /> Shop</h1>
         <WalletBar wallet={wallet} />
       </div>
 
@@ -90,14 +91,14 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
       <div className="tabs">
         {tabs.map((t) => (
           <button key={t.id} className={`tab ${tab === t.id ? 'on' : ''}`} onClick={() => { sfx.tap(); setTab(t.id); }}>
-            <span>{t.emoji}</span> {t.label}
+            <span>{emo(t.emoji)}</span> {t.label}
           </button>
         ))}
       </div>
 
       {tab === 'seasonal' && (
         <div className="season-note">
-          {seasons.map((s) => <span key={s.id}>{s.emoji} {s.name}: for sale until {new Date(2000, Number(s.to.slice(0, 2)) - 1, Number(s.to.slice(3))).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</span>)}
+          {seasons.map((s) => <span key={s.id}>{emo(s.emoji)} {s.name}: for sale until {new Date(2000, Number(s.to.slice(0, 2)) - 1, Number(s.to.slice(3))).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</span>)}
         </div>
       )}
       {tab !== 'rooms' && tab !== 'seasonal' && tab !== 'decor' && (
@@ -105,7 +106,7 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
           <button className={`chip ${theme === 'all' ? 'on' : ''}`} onClick={() => setTheme('all')}>All</button>
           {themeOrder.map((id) => (
             <button key={id} className={`chip ${theme === id ? 'on' : ''}`} style={{ ['--accent' as string]: THEME_BY_ID[id].accent }} onClick={() => { sfx.tap(); setTheme(id); }}>
-              {THEME_BY_ID[id].emoji} {THEME_BY_ID[id].name}
+              {emo(THEME_BY_ID[id].emoji)} {THEME_BY_ID[id].name}
             </button>
           ))}
         </div>
@@ -118,7 +119,7 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
               const unlocked = isRoomUnlocked(kid.id, r.type);
               return (
                 <button key={r.type} className={`shop-card ${unlocked ? 'owned' : ''}`} onClick={() => { sfx.tap(); if (!unlocked) setSelected({ kind: 'room', id: r.type }); }}>
-                  <span className="shop-art room-art">{r.emoji}</span>
+                  <span className="shop-art room-art">{emo(r.emoji)}</span>
                   <span className="shop-name">{r.name}</span>
                   {unlocked ? <span className="owned-tag">✓ Yours</span> : <PriceTag price={r.price} wallet={wallet} />}
                 </button>
@@ -141,7 +142,7 @@ export function Shop({ kid, onBack }: { kid: Kid; onBack: () => void }) {
           return (
             <button key={i.id} className={`shop-card ${soldOut ? 'owned' : ''} ${kid.goalItemId === i.id ? 'goal' : ''}`} onClick={() => { sfx.tap(); setSelected({ kind: 'item', id: i.id }); }}>
               {deal.itemId === i.id && <span className="card-deal">SALE</span>}
-              {kid.goalItemId === i.id && <span className="card-goal">⭐ Goal</span>}
+              {kid.goalItemId === i.id && <span className="card-goal"><Em e="⭐" /> Goal</span>}
               <span className="shop-art"><ItemArt item={i} size={72} /></span>
               <span className="shop-name">{i.name}</span>
               {soldOut ? <span className="owned-tag">✓ Yours</span> : (
@@ -190,23 +191,23 @@ function BuySheet({ kid, sel, wallet, owned, onClose, onBuy }: {
             <Avatar config={kid.avatar} size={150} wear={wearFor(kid, item.wear?.hat ? { hat: item.id } : { outfit: item.id })} />
           ) : item ? <ItemArt item={item} size={150} />
             : backdrop ? <span className="swatch-art big" style={{ background: backdrop.css }} />
-            : <span className="room-art big">{room?.emoji}</span>}
+            : <span className="room-art big">{emo(room?.emoji)}</span>}
         </div>
         <h2>{name}</h2>
-        {item && item.theme !== 'basic' && item.theme !== 'seasonal' && <div className="sheet-theme">{THEME_BY_ID[item.theme].emoji} {THEME_BY_ID[item.theme].name}</div>}
+        {item && item.theme !== 'basic' && item.theme !== 'seasonal' && <div className="sheet-theme">{emo(THEME_BY_ID[item.theme].emoji)} {THEME_BY_ID[item.theme].name}</div>}
         <PriceTag price={price} wallet={wallet} />
         {soldOut ? (
           <p className="sheet-note">You already have this! ✓</p>
         ) : canBuy ? (
-          <button className="big-btn go" disabled={busy} onClick={() => { setBusy(true); onBuy(); }}>Buy it! 🎉</button>
+          <button className="big-btn go" disabled={busy} onClick={() => { setBusy(true); onBuy(); }}>Buy it! <Em e="🎉" /></button>
         ) : (
           <>
             <p className="sheet-note">
-              You need {CURRENCIES.filter((c) => short[c.id]).map((c) => `${short[c.id]} more ${c.emoji}`).join(' and ')}
+              You need {emo(CURRENCIES.filter((c) => short[c.id]).map((c) => `${short[c.id]} more ${c.emoji}`).join(' and '))}
             </p>
             {sel.kind === 'item' && (
               <button className="big-btn alt" onClick={() => { sfx.tap(); setGoal(kid, isGoal ? null : sel.id); speak(isGoal ? 'Goal removed' : 'Saving up for it!'); onClose(); }}>
-                {isGoal ? 'Stop saving for this' : '⭐ Save up for this!'}
+                {emo(isGoal ? 'Stop saving for this' : '⭐ Save up for this!')}
               </button>
             )}
           </>

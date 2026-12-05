@@ -6,6 +6,7 @@ import { GameTopBar } from '../shared/GameTopBar';
 import { GameBuddy } from '../shared/GameBuddy';
 import type { GameProps } from '../shared/ChoiceGame';
 import { boxDims, makeSudoku, type SudokuPuzzle } from './sudoku';
+import { emo } from '../../ui/Obj';
 
 export const SUDOKU_PUZZLES_PER_ROUND = 4;
 
@@ -83,13 +84,13 @@ export function SudokuGame({ kid, onFinish, onQuit }: GameProps) {
               box && (i % p.size) % box[1] === box[1] - 1 && i % p.size !== p.size - 1 ? 'box-r' : '',
               box && Math.floor(i / p.size) % box[0] === box[0] - 1 && Math.floor(i / p.size) !== p.size - 1 ? 'box-b' : ''].join(' ')}
               onClick={() => { if (!p.givens[i] && filled[i] == null) { sfx.tap(); setSelected(i); } }}>
-              {v != null ? p.symbols[v] : ''}
+              {v != null ? emo(p.symbols[v]) : ''}
             </button>
           ))}
         </div>
         <div className="sudoku-palette">
           {p.symbols.map((sym, v) => (
-            <button key={v} className={`pal ${bad === v ? 'wobble' : ''} ${used.has(v) ? 'dim' : ''}`} onClick={() => choose(v)}>{sym}</button>
+            <button key={v} className={`pal ${bad === v ? 'wobble' : ''} ${used.has(v) ? 'dim' : ''}`} onClick={() => choose(v)} aria-label={sym}>{emo(sym)}</button>
           ))}
         </div>
       </div>

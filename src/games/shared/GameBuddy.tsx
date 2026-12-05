@@ -1,5 +1,6 @@
 import type { Kid } from '../../core/types';
 import { KidAvatar } from '../../ui/KidAvatar';
+import { emo } from '../../ui/Obj';
 
 export type BuddyMood = 'idle' | 'cheer' | 'oops';
 
@@ -7,7 +8,7 @@ export type BuddyMood = 'idle' | 'cheer' | 'oops';
 export function GameBuddy({ kid, mood, line }: { kid: Kid; mood: BuddyMood; line?: string | null }) {
   return (
     <div className={`game-buddy ${mood}`} aria-hidden="true">
-      {line && <span key={line} className={`buddy-bubble ${/in a row/.test(line) ? 'combo' : ''}`}>{/in a row/.test(line) ? '🔥 ' : ''}{line}</span>}
+      {line && <span key={line} className={`buddy-bubble ${/in a row/.test(line) ? 'combo' : ''}`}>{emo(`${/in a row/.test(line) ? '🔥 ' : ''}${line}`)}</span>}
       <KidAvatar kid={kid} size={74} mood={mood === 'cheer' ? 'cheer' : 'happy'} />
     </div>
   );

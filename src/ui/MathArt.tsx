@@ -1,4 +1,5 @@
 // Coins, clocks and rulers for Bake Shop. Drawn as SVG so they're clear at any size.
+import { emo, objUrl } from './Obj';
 const OUT = '#2d3a6b';
 
 export const COIN_INFO: Record<number, { name: string; r: number; fill: string; label: string }> = {
@@ -59,7 +60,7 @@ export function Ruler({ start, length, emoji, max = 10 }: { start: number; lengt
     <svg width="100%" viewBox={`0 0 ${w} 110`} style={{ maxWidth: 560 }} aria-label={`ruler, item from ${start} to ${start + length}`}>
       {/* the item: a long bar with its emoji */}
       <rect x={10 + start * unit} y="12" width={length * unit} height="34" rx="12" fill="#f3c98b" stroke={OUT} strokeWidth="2.5" />
-      <text x={10 + (start + length / 2) * unit} y="38" textAnchor="middle" fontSize="22">{emoji}</text>
+      <image href={objUrl(emoji)} x={10 + (start + length / 2) * unit - 13} y="16" width="26" height="26" />
       <rect x="4" y="56" width={w - 8} height="44" rx="6" fill="#ffe680" stroke={OUT} strokeWidth="2.5" />
       {Array.from({ length: max * 2 + 1 }, (_, i) => {
         const x = 10 + (i / 2) * unit;
@@ -101,7 +102,7 @@ export function GridMap({ size, cells }: { size: number; cells: { x: number; y: 
       <div className="grid-map" style={{ ['--n' as string]: size }}>
         {Array.from({ length: size * size }, (_, i) => {
           const c = cells.find((k) => k.y * size + k.x === i);
-          return <span key={i} className="gm-cell">{c?.emoji ?? ''}</span>;
+          return <span key={i} className="gm-cell">{emo(c?.emoji ?? '')}</span>;
         })}
       </div>
       <svg className="compass" viewBox="0 0 60 60" width="64" height="64" aria-label="compass: north is up">

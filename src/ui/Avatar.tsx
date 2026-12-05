@@ -1,5 +1,7 @@
+import { useId } from 'react';
 import type { AvatarConfig } from '../core/types';
 import type { Wear } from '../shop/catalog';
+import { objUrl } from './Obj';
 
 export const SKIN_TONES = ['#ffe0c7', '#f8c9a0', '#e6a877', '#c68654', '#8d5a36', '#5c3a21'];
 export const HAIR_COLORS = ['#2b1d14', '#5a3825', '#a0522d', '#e8b04b', '#f3d27a', '#d9573b', '#1e1e1e', '#9b59d0', '#ff7eb6', '#4aa3f0'];
@@ -65,8 +67,18 @@ export function Avatar({ config, size = 120, mood = 'happy', wear }: { config: A
   const shirt = wear?.outfit?.shirt ?? config.shirt;
   const legs = wear?.outfit?.legs ?? '#3b4a7a';
   config = { ...config, shirt };
+  const id = 'av' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
     <svg viewBox="0 0 120 160" width={size} height={(size * 160) / 120} aria-hidden="true" style={{ overflow: 'visible' }}>
+      <defs>
+        <radialGradient id={`${id}-head`} cx="0.38" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.38" /><stop offset="0.5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#5a2a10" stopOpacity="0.16" />
+        </radialGradient>
+        <linearGradient id={`${id}-body`} x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" /><stop offset="0.45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.16" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="60" cy="156" rx="30" ry="5" fill="#000" opacity="0.12" />
       <Hair style={config.hairStyle} color={config.hairColor} back />
       {/* arms */}
       <g stroke={OUT} strokeWidth="3" fill={config.skin}>
@@ -87,22 +99,28 @@ export function Avatar({ config, size = 120, mood = 'happy', wear }: { config: A
       {/* legs */}
       <rect x="42" y="132" width="14" height="22" rx="6" fill={legs} stroke={OUT} strokeWidth="3" />
       <rect x="64" y="132" width="14" height="22" rx="6" fill={legs} stroke={OUT} strokeWidth="3" />
+      <path d="M39 150 Q39 144 49 144 Q57 144 58 150 Q58 155 48 155 Q39 155 39 150 Z M62 150 Q63 144 71 144 Q81 144 81 150 Q81 155 72 155 Q62 155 62 150 Z" fill="#fff" stroke={OUT} strokeWidth="2.5" />
       {/* body */}
       <path d="M32 140 Q30 100 60 96 Q90 100 88 140 Z" fill={config.shirt} stroke={OUT} strokeWidth="3" strokeLinejoin="round" />
+      <path d="M33.5 138.5 Q32 101.5 60 97.5 Q88 101.5 86.5 138.5 Z" fill={`url(#${id}-body)`} />
       {wear?.outfit?.skirt && <path d="M34 124 L86 124 L98 152 L22 152 Z" fill={wear.outfit.skirt} stroke={OUT} strokeWidth="3" strokeLinejoin="round" />}
-      {wear?.outfit?.emblem && <text x="60" y="124" textAnchor="middle" fontSize="18">{wear.outfit.emblem}</text>}
+      {wear?.outfit?.emblem && <image href={objUrl(wear.outfit.emblem)} x="49" y="106" width="22" height="22" />}
       {/* head */}
       <circle cx="60" cy="58" r="34" fill={config.skin} stroke={OUT} strokeWidth="3" />
+      <circle cx="60" cy="58" r="32.5" fill={`url(#${id}-head)`} />
       <circle cx="47" cy="60" r="4.5" fill={OUT} />
       <circle cx="73" cy="60" r="4.5" fill={OUT} />
-      <circle cx="48.5" cy="58.5" r="1.5" fill="#fff" />
-      <circle cx="74.5" cy="58.5" r="1.5" fill="#fff" />
+      <circle cx="48.8" cy="58.2" r="1.8" fill="#fff" />
+      <circle cx="74.8" cy="58.2" r="1.8" fill="#fff" />
+      <circle cx="45.6" cy="62" r="0.9" fill="#fff" opacity="0.8" />
+      <circle cx="71.6" cy="62" r="0.9" fill="#fff" opacity="0.8" />
       <circle cx="40" cy="70" r="5" fill="#ff8fa3" opacity="0.5" />
       <circle cx="80" cy="70" r="5" fill="#ff8fa3" opacity="0.5" />
       {cheer
         ? <path d="M48 72 Q60 88 72 72 Z" fill="#c2410c" stroke={OUT} strokeWidth="3" strokeLinejoin="round" />
         : <path d="M50 74 Q60 82 70 74" fill="none" stroke={OUT} strokeWidth="3" strokeLinecap="round" />}
       <Hair style={config.hairStyle} color={config.hairColor} />
+      {config.hairStyle !== 3 && <path d="M40 34 Q50 26 62 26" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity="0.35" />}
       {wear?.hat && <Hat hat={wear.hat} />}
     </svg>
   );

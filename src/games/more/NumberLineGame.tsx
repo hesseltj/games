@@ -7,6 +7,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { lineQuestion, type LineQuestion } from './numberLine';
+import { Em, emo } from '../../ui/Obj';
 
 /** Number Line Hop: tap the spot on the number line; the frog hops there. */
 export function NumberLineGame({ kid, onFinish, onQuit }: GameProps) {
@@ -62,10 +63,10 @@ export function NumberLineGame({ kid, onFinish, onQuit }: GameProps) {
   return (
     <div className="screen numberline-game">
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.say, 'question')} />
-      <div className="np-text center">{q.prompt}</div>
+      <div className="np-text center">{emo(q.prompt)}</div>
       <div className="nl-wrap">
         <div className="nl-line" ref={lineRef} onClick={(e) => tapAt(e.clientX)}>
-          <span className="nl-frog" style={{ left: pct(frog) }}>🐸</span>
+          <span className="nl-frog" style={{ left: pct(frog) }}><Em e="🐸" /></span>
           {Array.from({ length: q.ticks + 1 }, (_, i) => (
             <button key={i} className={`nl-tick ${i === q.start ? 'start' : ''} ${wrong === i ? 'wrong' : ''} ${misses >= 2 && i === q.target ? 'glow' : ''} ${done && i === q.target ? 'hit' : ''}`}
               style={{ left: pct(i) }} onClick={(e) => { e.stopPropagation(); choose(i); }} aria-label={q.labels[i]}>

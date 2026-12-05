@@ -8,6 +8,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { LEVEL_BY_SKILL, LINES, robotMove, winner, type Cell, type Level } from './ticTacToe';
+import { Em, emo } from '../../ui/Obj';
 
 export const TTT_GAMES_PER_ROUND = 3;
 
@@ -61,15 +62,15 @@ export function TicTacToeGame({ kid, onFinish, onQuit }: GameProps) {
   return (
     <div className="screen ttt-game">
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} />
-      <div className="np-text center">You ❌ vs 🤖 {names[level]}</div>
+      <div className="np-text center">You <Em e="❌" /> vs <Em e="🤖" /> {names[level]}</div>
       <div className="ttt-grid">
         {board.map((c, i) => (
           <button key={i} className={`ttt-cell ${winLine?.includes(i) ? 'win' : ''}`} onClick={() => play(i)}>
-            {c === 'X' ? '❌' : c === 'O' ? '⭕' : ''}
+            {emo(c === 'X' ? '❌' : c === 'O' ? '⭕' : '')}
           </button>
         ))}
       </div>
-      <div className="ttt-status">{over === 'X' ? 'You win! 🎉' : over === 'O' ? 'Robot wins!' : over === 'draw' ? 'Tie game!' : thinking.current ? 'Robot is thinking…' : 'Your turn!'}</div>
+      <div className="ttt-status">{emo(over === 'X' ? 'You win! 🎉' : over === 'O' ? 'Robot wins!' : over === 'draw' ? 'Tie game!' : thinking.current ? 'Robot is thinking…' : 'Your turn!')}</div>
       <GameBuddy kid={kid} mood={over === 'X' ? 'cheer' : over === 'O' ? 'oops' : 'idle'} line={fb.said} />
     </div>
   );
