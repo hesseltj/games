@@ -66,15 +66,21 @@ function expandToken(tok: string): Tok[] {
   }
   if ((m = tok.match(/^(\d+)\.(\d+)$/))) return [{ num: Number(m[1]) }, { word: 'point' }, ...m[2].split('').map((d) => ({ num: Number(d) }))];
   if ((m = tok.match(/^(\d+)s$/))) return [{ word: pluralNumber(Number(m[1])) }];
+  // Years (no game asks about numbers this big): 1776 is "seventeen seventy-six", 1903 "nineteen oh three".
+  if ((m = tok.match(/^(1[1-9])(\d\d)$/))) {
+    const hi = Number(m[1]), lo = Number(m[2]);
+    return lo === 0 ? [{ num: hi }, { word: 'hundred' }] : lo < 10 ? [{ num: hi }, { word: 'oh' }, { num: lo }] : [{ num: hi }, { num: lo }];
+  }
   return [{ num: Number(tok) }];
 }
 
 const NUM_TOKEN = /\$\d+\.\d\d|\d+¢|\d+:\d\d|\d+ \d+\/\d+(?![\d/])|\d+\/\d+|\d+\.\d+|\d+s\b|\d+/g;
 
-/** Splits text into sentences, keeping their end punctuation. Decimal points don't end a sentence. */
+/** Splits text into sentences, keeping their end punctuation (and a closing quote after it). Decimal points
+ *  don't end a sentence. */
 export function sentences(text: string): string[] {
   const t = normalizeLine(text).replace(/\.\.\./g, '. ').replace(/(\d)\.(\d)/g, '$1\u0000$2');
-  return (t.match(/[^.!?]+(?:[.!?]+|$)/g) ?? [])
+  return (t.match(/[^.!?]+(?:[.!?]+["')]*|$)/g) ?? [])
     .map((x) => x.replace(/\u0000/g, '.').trim())
     .filter((x) => x && /[\p{L}\d]/u.test(x));
 }
