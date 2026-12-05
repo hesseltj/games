@@ -7,6 +7,7 @@ import { uid } from '../core/random';
 import { saveKid } from '../data/store';
 import { sfx } from '../audio/sfx';
 import { Em, emo } from '../ui/Obj';
+import { OfflineNote } from '../ui/OfflineNote';
 
 type Step = 'name' | 'grade' | 'theme' | 'look';
 
@@ -40,6 +41,7 @@ export function NewKid({ onDone, onCancel, onParents }: { onDone: (id: string) =
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && setStep('grade')} />
           <button className="big-btn" disabled={!name.trim()} onClick={() => { tap(); setStep('grade'); }}>Next →</button>
           <button className="grownups-btn inline" onClick={() => { tap(); onParents(); }}><Em e="⚙️" /> Grown-ups: restore players from cloud backup</button>
+          <OfflineNote />
         </div>
       )}
 

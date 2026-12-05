@@ -1,6 +1,5 @@
 // Checks that the recorded narrator can say what the games say. If this fails after changing game
 // text, re-record: npm run vo:lines, then python tools/make_vo.py --models <kokoro folder>.
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../core/random';
 import { SKILLS } from '../core/skills';
@@ -13,8 +12,8 @@ import { sentenceQuestion } from '../games/more/sequences';
 import { numKey, piecesFor } from './phrases';
 import { FIXED, PRAISE, STREAK, TRY_AGAIN } from './lines';
 
-const file = 'tools/vo/lines.json';
-const keys = fs.existsSync(file) ? new Set((JSON.parse(fs.readFileSync(file, 'utf8')) as { key: string }[]).map((l) => l.key)) : null;
+const found = Object.values(import.meta.glob('../../tools/vo/lines.json', { eager: true, import: 'default' })) as { key: string }[][];
+const keys = found.length ? new Set(found[0].map((l) => l.key)) : null;
 
 function missing(texts: string[]) {
   const miss: string[] = [];

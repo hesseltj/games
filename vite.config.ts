@@ -1,8 +1,11 @@
+import fs from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // How many 3D pictures there are, so the offline progress bar knows how much is left to save.
+  define: { __OBJ_PICTURES__: JSON.stringify(fs.readdirSync('public/img/obj').length) },
   plugins: [
     react(),
     VitePWA({

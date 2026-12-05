@@ -10,9 +10,9 @@ import vo from './audio/vo-packs.json';
 export type OfflineStatus = 'saving' | 'ready' | 'unavailable';
 export interface OfflineState { status: OfflineStatus; percent: number; justFinished: boolean; protectedStorage: boolean }
 
-// Narrator bundles are big, so they count for more of the progress bar than a sound effect.
-const WEIGHT = { vo: 8, music: 3, other: 1 };
-const TOTAL = vo.packs.length * WEIGHT.vo + MUSIC_FILES.length * WEIGHT.music + SFX_NAMES.length * WEIGHT.other;
+// Each kind of file counts for about its size in KB, so the progress bar moves at an even pace.
+const WEIGHT = { vo: vo.bytes ? vo.bytes / vo.packs.length / 1024 : 2000, music: 620, sfx: 14, img: 7 };
+const TOTAL = vo.packs.length * WEIGHT.vo + MUSIC_FILES.length * WEIGHT.music + SFX_NAMES.length * WEIGHT.sfx + __OBJ_PICTURES__ * WEIGHT.img;
 
 let state: OfflineState = { status: 'unavailable', percent: 0, justFinished: false, protectedStorage: false };
 const listeners = new Set<() => void>();
@@ -30,13 +30,15 @@ async function savedWeight(): Promise<number> {
       const path = new URL(r.url).pathname;
       if (path.includes('/audio/vo/') && path.endsWith('.bin')) n += WEIGHT.vo;
       else if (path.includes('/audio/music/')) n += WEIGHT.music;
-      else if (path.includes('/audio/sfx/')) n += WEIGHT.other;
+      else if (path.includes('/audio/sfx/')) n += WEIGHT.sfx;
+      else if (path.includes('/img/obj/')) n += WEIGHT.img;
     }
   }
   return n;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
+let noWorker = 0;
 async function check(firstLook: boolean) {
   clearTimeout(timer);
   let saved = 0;
@@ -46,16 +48,19 @@ async function check(firstLook: boolean) {
     set({ status: 'unavailable' }); // storage is blocked (private browsing): it just plays online
     return;
   }
-  // The service worker finishes installing only once every file is saved.
+  // A service worker becomes active only once every file is saved. (While an update downloads, the
+  // active one still has the previous version saved, so the app keeps working offline.)
   const reg = await navigator.serviceWorker.getRegistration().catch(() => undefined);
-  const installed = !!reg?.active && !reg.installing && !reg.waiting;
-  if (saved >= TOTAL && installed) {
+  if (reg?.active) {
     const justFinished = !firstLook && state.status === 'saving';
     set({ status: 'ready', percent: 100, justFinished });
     if (justFinished) setTimeout(() => set({ justFinished: false }), 8000);
     return;
   }
-  if (!reg && !firstLook && state.status === 'unavailable') return;
+  if (!reg && ++noWorker > 10) {
+    set({ status: 'unavailable' }); // the browser never started the service worker: it just plays online
+    return;
+  }
   set({ status: 'saving', percent: Math.min(99, Math.floor((saved / TOTAL) * 100)) });
   timer = setTimeout(() => void check(false), 1200);
 }

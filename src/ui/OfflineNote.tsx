@@ -12,7 +12,7 @@ export function OfflineNote() {
       </div>
     );
   }
-  if (o.status === 'ready' && o.justFinished) return <div className="offline-note ready" role="status"><Em e="✅" /> Ready to play without internet!</div>;
+  if (o.status === 'ready' && o.justFinished) return <div className="offline-note ready" role="status"><span><Em e="✅" /> Ready to play without internet!</span></div>;
   return null;
 }
 
