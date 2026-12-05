@@ -26,7 +26,8 @@ export const LETTER_LAGOON: Record<string, ChoiceGen> = {
     if (letters.length === 0) return LETTER_LAGOON['r.pk.letters']({ rng, step, objects: [], kidName });
     const first = step === 1 || letters.length === 1;
     const l = first ? letters[0] : pick(rng, letters.slice(1));
-    const say = first ? `${kidName} starts with the letter ${upper(l)}. Catch the ${upper(l)}!` : `Find a letter that is in your name, ${kidName}!`;
+    // The name is on screen; the narrator says "your name" so every line can be recorded.
+    const say = first ? `Your name starts with the letter ${upper(l)}. Catch the ${upper(l)}!` : 'Find a letter that is in your name!';
     const wrong = others(rng, ALPHABET, choiceCount(step) - 1, (x) => letters.includes(x));
     return question('r.pk.name', step, say, first ? `Catch the ${upper(l)}!` : `Find a letter in ${kidName}`, { kind: 'text', text: kidName },
       pickOne(l, wrong, (x) => txt(upper(x))), rng);

@@ -7,6 +7,7 @@ import { GameTopBar } from '../shared/GameTopBar';
 import { GameBuddy } from '../shared/GameBuddy';
 import type { GameProps } from '../shared/ChoiceGame';
 import { tileQuestion, type TileQuestion } from './tiles';
+import { emo } from '../../ui/Obj';
 
 /** Word Builder and Spelling Bee Garden: hear a word, build it from tiles. */
 export function TileGame({ kid, onFinish, onQuit, subject, gameId, garden }: GameProps & { subject: Subject; gameId: string; garden?: boolean }) {
@@ -71,7 +72,7 @@ export function TileGame({ kid, onFinish, onQuit, subject, gameId, garden }: Gam
     <div className={`screen tile-game ${garden ? 'garden' : 'builder'}`}>
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.say)} />
       <div className="tile-picture">
-        <span className={done ? 'bounce' : ''}>{q.emoji}</span>
+        <span className={done ? 'bounce' : ''}>{emo(q.emoji)}</span>
       </div>
       <div className="slots">
         {q.slots.map((s, i) => {
@@ -90,7 +91,7 @@ export function TileGame({ kid, onFinish, onQuit, subject, gameId, garden }: Gam
       <GameBuddy kid={kid} mood={done ? 'cheer' : shake !== null ? 'oops' : 'idle'} line={said} />
       {garden && (
         <div className="garden-row" aria-hidden="true">
-          {Array.from({ length: round.total }, (_, i) => <span key={i} className={i < flowers ? 'grown' : ''}>{i < flowers ? ['🌷', '🌻', '🌼', '🌸', '🌹'][i % 5] : '🌱'}</span>)}
+          {Array.from({ length: round.total }, (_, i) => <span key={i} className={i < flowers ? 'grown' : ''}>{emo(i < flowers ? ['🌷', '🌻', '🌼', '🌸', '🌹'][i % 5] : '🌱')}</span>)}
         </div>
       )}
     </div>

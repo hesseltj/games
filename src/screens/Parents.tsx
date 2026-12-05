@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { currentVoiceURI, englishVoices, setVoice, speak } from '../audio/speech';
+import { RECORDED, currentVoiceURI, englishVoices, setVoice, speak } from '../audio/speech';
 import { ParentReport } from './ParentReport';
 import { minutesLeft, LIMIT_CHOICES } from '../core/report';
 import { dayKey } from '../core/random';
@@ -9,7 +9,9 @@ import { signIn, signOut, signUp, syncNow } from '../data/syncManager';
 import { GRADES, GRADE_LABEL, type Grade } from '../core/types';
 import { Avatar } from '../ui/Avatar';
 import { sfx } from '../audio/sfx';
+import { OfflineStatusLine } from '../ui/OfflineNote';
 import { setAudioSetting, useAudioSetting } from '../audio/settings';
+import { Em } from '../ui/Obj';
 
 export function Parents({ onDone }: { onDone: () => void }) {
   const [unlocked, setUnlocked] = useState(false);
@@ -17,7 +19,7 @@ export function Parents({ onDone }: { onDone: () => void }) {
     <div className="screen parents">
       <div className="topbar">
         <button className="icon-btn" onClick={() => { sfx.tap(); onDone(); }} aria-label="Back">←</button>
-        <h1 className="title small">⚙️ Grown-ups</h1>
+        <h1 className="title small"><Em e="⚙️" /> Grown-ups</h1>
         <span style={{ width: 64 }} />
       </div>
       {unlocked ? <ParentPanel /> : <GrownUpGate onPass={() => setUnlocked(true)} />}
@@ -60,8 +62,8 @@ function ParentPanel() {
   return (
     <>
       <div className="tabs parent-tabs">
-        <button className={`tab ${tab === 'report' ? 'on' : ''}`} onClick={() => setTab('report')}>📊 Progress report</button>
-        <button className={`tab ${tab === 'settings' ? 'on' : ''}`} onClick={() => setTab('settings')}>⚙️ Settings</button>
+        <button className={`tab ${tab === 'report' ? 'on' : ''}`} onClick={() => setTab('report')}><Em e="📊" /> Progress report</button>
+        <button className={`tab ${tab === 'settings' ? 'on' : ''}`} onClick={() => setTab('settings')}><Em e="⚙️" /> Settings</button>
       </div>
       {tab === 'report' ? <ParentReport /> : <Settings />}
     </>
@@ -75,7 +77,7 @@ function Settings() {
   return (
     <div className="parent-panel">
       <section className="card">
-        <h3>☁️ Cloud backup</h3>
+        <h3><Em e="☁️" /> Cloud backup</h3>
         {!sync.configured ? (
           <p>Cloud backup isn’t set up yet. Progress is saved on this device only. See <b>docs/CLOUD_SETUP.md</b> in the project to turn it on.</p>
         ) : sync.email ? (
@@ -85,7 +87,7 @@ function Settings() {
         )}
       </section>
       <section className="card">
-        <h3>👧 Players</h3>
+        <h3><Em e="👧" /> Players</h3>
         {kids.length === 0 && <p>No players on this device yet.</p>}
         {kids.map((k) => {
           const left = minutesLeft(k, rounds);
@@ -120,6 +122,10 @@ function Settings() {
           );
         })}
         <p className="hint">Games still adjust up and down on their own; the grade is where they start. You can set a different starting grade per subject in the progress report. When play time runs out, the current round finishes first, and the house and shop stay open.</p>
+      </section>
+      <section className="card">
+        <h3><Em e="📶" /> Offline play</h3>
+        <OfflineStatusLine />
       </section>
       <SoundSettings />
       <AccessibilitySettings />
@@ -187,7 +193,7 @@ function SoundSettings() {
   const gameMusic = useAudioSetting('gameMusic');
   return (
     <section className="card">
-      <h3>🔊 Sound on this device</h3>
+      <h3><Em e="🔊" /> Sound on this device</h3>
       <label className="toggle"><input type="checkbox" checked={music} onChange={(e) => setAudioSetting('music', e.target.checked)} /> Background music</label>
       <label className="toggle"><input type="checkbox" checked={gameMusic} disabled={!music} onChange={(e) => setAudioSetting('gameMusic', e.target.checked)} /> Music during games (gets quieter when the voice talks)</label>
       <label className="toggle"><input type="checkbox" checked={sounds} onChange={(e) => setAudioSetting('sounds', e.target.checked)} /> Sound effects</label>
@@ -197,7 +203,7 @@ function SoundSettings() {
   );
 }
 
-/** Lets a grown-up pick the nicest-sounding voice installed on this tablet. */
+/** The recorded narrator is the default; a grown-up can pick one of the tablet's own voices instead. */
 function VoicePicker() {
   const [voices, setVoices] = useState(() => englishVoices());
   const [chosen, setChosen] = useState(() => currentVoiceURI());
@@ -207,17 +213,17 @@ function VoicePicker() {
     const t = setTimeout(update, 500);
     return () => { clearTimeout(t); window.speechSynthesis?.removeEventListener?.('voiceschanged', update); };
   }, []);
-  if (voices.length === 0) return <p className="hint">This device has no English voices installed. On Android, install “Speech Services by Google” from the Play Store.</p>;
   return (
     <div className="voice-picker">
       <label className="setting-row">
         Voice
-        <select value={chosen ?? ''} onChange={(e) => { setVoice(e.target.value); setChosen(e.target.value); speak('Hi! Let’s play and learn together! Great job!', 'praise'); }}>
+        <select value={chosen ?? RECORDED} onChange={(e) => { setVoice(e.target.value); setChosen(e.target.value); speak('Hi! Let’s play and learn together! Great job!', 'praise'); }}>
+          <option value={RECORDED}>Brainy Town narrator (recommended)</option>
           {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
         </select>
       </label>
-      <button className="small-btn alt" onClick={() => speak('Woo-hoo! You got it! Five in a row, you are on fire!', 'praise')}>▶ Test voice</button>
-      <p className="hint">Different tablets come with different voices. Try a few and pick the one your kids like best. Voices marked “Natural” or “Enhanced” usually sound the best.</p>
+      <button className="small-btn alt" onClick={() => speak('Woo-hoo! You got it! 5 in a row! You’re on fire!', 'praise')}><Em e="▶" /> Test voice</button>
+      <p className="hint">The Brainy Town narrator is recorded, sounds the most natural and works without internet. It can’t say your kids’ names, so it leaves them out. The other choices are this tablet’s own voices, which can say names but sound more robotic.</p>
     </div>
   );
 }
@@ -229,7 +235,7 @@ function AccessibilitySettings() {
   const contrast = useA11y('highContrast');
   return (
     <section className="card">
-      <h3>♿ Accessibility on this device</h3>
+      <h3><Em e="♿" /> Accessibility on this device</h3>
       <label className="toggle"><input type="checkbox" checked={big} onChange={(e) => setA11y('bigText', e.target.checked)} /> Bigger text and buttons</label>
       <label className="toggle"><input type="checkbox" checked={slow} onChange={(e) => setA11y('slowVoice', e.target.checked)} /> Slower spoken instructions</label>
       <label className="toggle"><input type="checkbox" checked={motion} onChange={(e) => setA11y('reduceMotion', e.target.checked)} /> Less motion (no floating, bouncing or confetti)</label>

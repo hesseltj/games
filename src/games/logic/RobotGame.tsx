@@ -6,6 +6,7 @@ import { GameTopBar } from '../shared/GameTopBar';
 import { GameBuddy } from '../shared/GameBuddy';
 import type { GameProps } from '../shared/ChoiceGame';
 import { ARROW, isNeighbor, key, makePuzzle, runProgram, type Dir, type Pos, type Puzzle } from './robot';
+import { Em, emo } from '../../ui/Obj';
 
 const MAX_PROGRAM = 16;
 
@@ -94,8 +95,8 @@ export function RobotGame({ kid, onFinish, onQuit }: GameProps) {
             return (
               <button key={k} className={['cell', p.walls.has(k) ? 'wall' : '', visited.includes(k) && p.mode === 'tap' ? 'trail' : '',
                 hint.has(k) ? 'hint' : '', nextHint && key(nextHint) === k ? 'next' : ''].join(' ')} onClick={() => tapCell(c)}>
-                {p.walls.has(k) ? '🪨' : k === key(p.goal) && !isRobot ? '🔋' : ''}
-                {isRobot && <span className={`robot ${bump ? 'wobble' : ''} ${won ? 'bounce' : ''}`}>🤖</span>}
+                {emo(p.walls.has(k) ? '🪨' : k === key(p.goal) && !isRobot ? '🔋' : '')}
+                {isRobot && <span className={`robot ${bump ? 'wobble' : ''} ${won ? 'bounce' : ''}`}><Em e="🤖" /></span>}
               </button>
             );
           })}
@@ -103,19 +104,19 @@ export function RobotGame({ kid, onFinish, onQuit }: GameProps) {
         {p.mode === 'program' && (
           <div className="program">
             <div className="program-line">
-              {program.length === 0 ? <span className="program-empty">Tap arrows to plan</span> : program.map((d, i) => <span key={i}>{ARROW[d]}</span>)}
+              {program.length === 0 ? <span className="program-empty">Tap arrows to plan</span> : program.map((d, i) => <span key={i}>{emo(ARROW[d])}</span>)}
             </div>
             <div className="arrows">
               <span />
-              <button onClick={() => add('up')}>{ARROW.up}</button>
+              <button onClick={() => add('up')} aria-label="Up">{emo(ARROW.up)}</button>
               <span />
-              <button onClick={() => add('left')}>{ARROW.left}</button>
-              <button onClick={() => add('down')}>{ARROW.down}</button>
-              <button onClick={() => add('right')}>{ARROW.right}</button>
+              <button onClick={() => add('left')} aria-label="Left">{emo(ARROW.left)}</button>
+              <button onClick={() => add('down')} aria-label="Down">{emo(ARROW.down)}</button>
+              <button onClick={() => add('right')} aria-label="Right">{emo(ARROW.right)}</button>
             </div>
             <div className="row">
               <button className="small-btn alt" onClick={() => { sfx.tap(); setProgram((x) => x.slice(0, -1)); }}>⌫ Undo</button>
-              <button className="small-btn go" onClick={go}>▶ Go!</button>
+              <button className="small-btn go" onClick={go}><Em e="▶" /> Go!</button>
             </div>
           </div>
         )}

@@ -8,6 +8,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { orderQuestion, sentenceQuestion, type SequenceQuestion } from './sequences';
+import { emo } from '../../ui/Obj';
 
 /** Tap things in the right order: words into a sentence, or stages of a life cycle. */
 export function SequenceGame({ kid, onFinish, onQuit, kind }: GameProps & { kind: 'sentence' | 'order' }) {
@@ -48,25 +49,27 @@ export function SequenceGame({ kid, onFinish, onQuit, kind }: GameProps & { kind
       if (p.length === q.items.length) {
         locked.current = true;
         setDone(true);
-        fb.praise(kind === 'sentence' ? q.items.map((x) => x.text).join(' ') : '', misses === 0);
+        // Read the finished sentence back; a picture story is read as a list ("wake up, brush teeth, eat breakfast.").
+        const words = q.items.map((x) => x.text);
+        fb.praise(kind !== 'sentence' ? '' : q.items.some((x) => x.emoji) ? `${words.join(', ')}.` : words.join(' '), misses === 0);
         setTimeout(() => round.submit(misses === 0), 1500);
       }
     } else {
       setShake(poolPos);
       setTimeout(() => setShake(null), 450);
       setMisses((m) => m + 1);
-      fb.oops(kind === 'sentence' ? `What comes next after "${placed.length ? item(q.pool[placed[placed.length - 1]]).text : 'the start'}"?` : 'What comes next?');
+      fb.oops(kind === 'sentence' ? (placed.length ? 'What word comes next?' : 'Which word comes first?') : 'What comes next?');
     }
   }
 
   // After two misses, the next right piece glows.
   const hint = misses >= 2 ? q.pool.findIndex((idx, pos) => !placed.includes(pos) && same(idx, nextIndex)) : -1;
-  const Face = ({ i }: { i: number }) => <>{item(i).emoji && <span className="seq-emoji">{item(i).emoji}</span>}{item(i).text && <span className="seq-text">{item(i).text}</span>}</>;
+  const Face = ({ i }: { i: number }) => <>{item(i).emoji && <span className="seq-emoji">{emo(item(i).emoji)}</span>}{item(i).text && <span className="seq-text">{item(i).text}</span>}</>;
 
   return (
     <div className={`screen seq-game ${kind}`}>
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.say, 'question')} />
-      <div className="np-text center">{q.prompt}</div>
+      <div className="np-text center">{emo(q.prompt)}</div>
       {q.picture && <div className="seq-picture">{q.picture}</div>}
       <div className={`seq-slots ${done ? 'done' : ''}`}>
         {q.items.map((_, i) => (

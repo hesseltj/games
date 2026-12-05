@@ -12,6 +12,8 @@ import { GameTopBar } from './GameTopBar';
 import { GameBuddy, comboOf } from './GameBuddy';
 
 import type { Skin } from '../choiceGens';
+import { Em, emo } from '../../ui/Obj';
+import { Scenery } from '../../ui/Scenery';
 export type { Skin };
 
 const TINTS = ['#ffd6e7', '#d6ecff', '#e2ffd6', '#fff1c2', '#eadcff', '#ffe0cc'];
@@ -92,12 +94,13 @@ export function ChoiceGame({ kid, onFinish, onQuit, subject, gameId, skin, gener
 
   return (
     <div className={`screen choice-game skin-${skin}`}>
+      <Scenery kind="meadow" />
       <GameTopBar total={round.total} index={index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.repeat ?? q.say)} />
       {skin === 'racer' && <RaceTrack index={index} total={round.total} results={round.results} />}
       <div className="np-prompt">
-        {q.display.kind !== 'story' && <div className="np-text">{q.prompt}</div>}
+        {q.display.kind !== 'story' && <div className="np-text">{emo(q.prompt)}</div>}
         <DisplayView d={q.display} />
-        {q.display.kind === 'story' && <div className="np-text story-q">{q.prompt}</div>}
+        {q.display.kind === 'story' && <div className="np-text story-q">{emo(q.prompt)}</div>}
       </div>
       <div className={`choices n${q.options.length}`}>
         {q.options.map((o, i) => (
@@ -118,7 +121,7 @@ export function ChoiceGame({ kid, onFinish, onQuit, subject, gameId, skin, gener
           </button>
         ))}
       </div>
-      {picked && <div className="cheer-pop">⭐</div>}
+      {picked && <div className="cheer-pop"><Em e="⭐" /></div>}
       <GameBuddy kid={kid} mood={picked ? 'cheer' : wobble ? 'oops' : 'idle'} line={said} />
     </div>
   );
@@ -130,9 +133,9 @@ function RaceTrack({ index, total, results }: { index: number; total: number; re
   const robot = Math.min(1, (index * 0.8) / total);
   return (
     <div className="race" aria-hidden="true">
-      <div className="lane"><span className="car me" style={{ left: `calc(${mine * 100}% - ${mine * 48}px)` }}>🏎️</span></div>
-      <div className="lane"><span className="car bot" style={{ left: `calc(${robot * 100}% - ${robot * 48}px)` }}>🚙</span></div>
-      <span className="finish">🏁</span>
+      <div className="lane"><span className="car me" style={{ left: `calc(${mine * 100}% - ${mine * 48}px)` }}><Em e="🏎️" /></span></div>
+      <div className="lane"><span className="car bot" style={{ left: `calc(${robot * 100}% - ${robot * 48}px)` }}><Em e="🚙" /></span></div>
+      <span className="finish"><Em e="🏁" /></span>
     </div>
   );
 }
@@ -159,18 +162,18 @@ export function OptionFace({ c }: { c: OptContent }) {
           {c.dots && c.n <= 10 && <span className="bf-dots">{Array.from({ length: c.n }, (_, i) => <i key={i} />)}</span>}
         </span>
       );
-    case 'text': return <span className={`bf-text ${c.text.length <= 2 ? 'letter' : c.text.length > 9 ? 'long' : ''}`}>{c.text}</span>;
+    case 'text': return <span className={`bf-text ${c.text.length <= 2 ? 'letter' : c.text.length > 9 ? 'long' : ''}`}>{emo(c.text)}</span>;
     case 'color': return <span className="bf-color" />;
     case 'shape': return <Shape shape={c.shape} size={70} />;
     case 'emoji':
       return (
         <span className="bf-emoji-wrap">
-          <span className="bf-emoji">{c.emoji}</span>
-          {c.label && <span className="bf-label">{c.label}</span>}
+          <span className="bf-emoji">{emo(c.emoji)}</span>
+          {c.label && <span className="bf-label">{emo(c.label)}</span>}
         </span>
       );
     case 'group':
-      return <span className={`bf-group c${Math.min(c.count, 8)}`}>{Array.from({ length: c.count }, (_, i) => <span key={i}>{c.emoji}</span>)}</span>;
+      return <span className={`bf-group c${Math.min(c.count, 8)}`}>{Array.from({ length: c.count }, (_, i) => <span key={i}>{emo(c.emoji)}</span>)}</span>;
     case 'coins':
       return <CoinRow coins={c.coins} size={c.coins.length === 1 ? 2.6 : c.coins.length > 3 ? 1 : 1.4} />;
     case 'fraction':
@@ -181,28 +184,28 @@ export function OptionFace({ c }: { c: OptContent }) {
 function DisplayView({ d }: { d: Display }) {
   switch (d.kind) {
     case 'none': return null;
-    case 'text': return <div className={`np-display-text ${d.text.length > 60 ? 'longer' : d.text.length > 24 ? 'long' : ''}`}>{d.text}</div>;
+    case 'text': return <div className={`np-display-text ${d.text.length > 60 ? 'longer' : d.text.length > 24 ? 'long' : ''}`}>{emo(d.text)}</div>;
     case 'emoji':
       return (
         <div className="np-display-emoji">
-          <span>{d.emoji}</span>
-          {d.label && <b>{d.label}</b>}
+          <span>{emo(d.emoji)}</span>
+          {d.label && <b>{emo(d.label)}</b>}
         </div>
       );
     case 'objects':
       return (
         <div className={`np-objects ${d.count > 10 ? 'many' : ''}`} style={{ ['--cols' as string]: d.count <= 5 ? d.count : 5 }}>
           {Array.from({ length: d.count }, (_, i) => (
-            <span key={i} className={d.faded && i >= d.count - d.faded ? 'gone' : ''}>{d.emoji}</span>
+            <span key={i} className={d.faded && i >= d.count - d.faded ? 'gone' : ''}>{emo(d.emoji)}</span>
           ))}
         </div>
       );
     case 'sum':
       return (
         <div className="np-sum">
-          <span className="np-objects inline">{Array.from({ length: d.a }, (_, i) => <span key={i}>{d.emoji}</span>)}</span>
+          <span className="np-objects inline">{Array.from({ length: d.a }, (_, i) => <span key={i}>{emo(d.emoji)}</span>)}</span>
           <span className="np-op">+</span>
-          <span className="np-objects inline">{Array.from({ length: d.b }, (_, i) => <span key={i}>{d.emoji}</span>)}</span>
+          <span className="np-objects inline">{Array.from({ length: d.b }, (_, i) => <span key={i}>{emo(d.emoji)}</span>)}</span>
         </div>
       );
     case 'tenFrame':
@@ -210,7 +213,7 @@ function DisplayView({ d }: { d: Display }) {
     case 'pattern':
       return (
         <div className="train">
-          <span className="train-engine">🚂</span>
+          <span className="train-engine"><Em e="🚂" /></span>
           {d.items.map((c, i) => <span key={i} className="train-car"><OptionFace c={c} /></span>)}
           <span className="train-car mystery">?</span>
         </div>
@@ -234,15 +237,15 @@ function DisplayView({ d }: { d: Display }) {
     case 'order':
       return (
         <div className="order-ticket">
-          <span className="order-customer">{d.emoji}</span>
-          <span className="order-text">{d.text}</span>
+          <span className="order-customer">{emo(d.emoji)}</span>
+          <span className="order-text">{emo(d.text)}</span>
         </div>
       );
     case 'story':
       return (
         <div className="story">
-          <div className="story-title"><span>{d.emoji}</span> {d.title}</div>
-          {d.lines.map((l, i) => <p key={i}>{l}</p>)}
+          <div className="story-title"><span>{emo(d.emoji)}</span> {d.title}</div>
+          {d.lines.map((l, i) => <p key={i}>{emo(l)}</p>)}
         </div>
       );
   }

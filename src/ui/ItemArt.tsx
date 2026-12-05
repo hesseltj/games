@@ -1,5 +1,6 @@
 import type { CatalogItem } from '../shop/catalog';
 import { Creature } from './Creature';
+import { Obj, emo } from './Obj';
 
 /** Draws a catalog item at a given pixel size (used in the shop, wardrobe and house). */
 export function ItemArt({ item, size = 64, stage = 1 }: { item: CatalogItem; size?: number; stage?: 1 | 2 | 3 }) {
@@ -14,8 +15,8 @@ export function ItemArt({ item, size = 64, stage = 1 }: { item: CatalogItem; siz
   }
   return (
     <span className="item-art" style={{ fontSize: size * 0.82, width: size, height: size }} aria-label={item.name}>
-      {item.emoji}
-      {item.badge && <span className="item-badge" style={{ fontSize: size * 0.32 }}>{item.badge}</span>}
+      <Obj e={item.emoji} size={size * 0.94} />
+      {item.badge && <span className="item-badge" style={{ fontSize: size * 0.32 }}>{emo(item.badge)}</span>}
     </span>
   );
 }

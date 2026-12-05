@@ -7,6 +7,7 @@ import { ItemArt } from '../ui/ItemArt';
 import { Confetti } from '../ui/Confetti';
 import { sfx } from '../audio/sfx';
 import { speak } from '../audio/speech';
+import { Em, emo } from '../ui/Obj';
 
 /** Opens pending presents (level-ups, streak milestones, daily quest) one at a time. */
 export function Gifts({ kid, pending: initial, onClose }: { kid: Kid; pending: PendingReward[]; onClose: () => void }) {
@@ -53,22 +54,22 @@ export function Gifts({ kid, pending: initial, onClose }: { kid: Kid; pending: P
         <div className="gift-kind">{icon} {plan.title}</div>
         {!opened ? (
           <>
-            <button className={`gift-box ${shaking ? 'shaking' : 'wiggle'}`} onClick={open} aria-label="Open present">🎁</button>
+            <button className={`gift-box ${shaking ? 'shaking' : 'wiggle'}`} onClick={open} aria-label="Open present"><Em e="🎁" /></button>
             <p className="sheet-note">Tap to open!</p>
           </>
         ) : (
           <>
             <div className="gift-reveal">
-              {plan.item ? <ItemArt item={plan.item} size={140} /> : <span className="gift-coins">💰</span>}
+              {plan.item ? <ItemArt item={plan.item} size={140} /> : <span className="gift-coins"><Em e="💰" /></span>}
             </div>
             {plan.item && <h2>{plan.item.name}</h2>}
             <div className="gift-currency">
               {CURRENCIES.map((c) => {
                 const amt = plan.ledger.filter((e) => e.currency === c.id).reduce((a, e) => a + e.amount, 0);
-                return amt ? <span key={c.id} className="price-chip">{c.emoji} +{amt}</span> : null;
+                return amt ? <span key={c.id} className="price-chip">{emo(c.emoji)} +{amt}</span> : null;
               })}
             </div>
-            <button className="big-btn go" onClick={next}>{index + 1 < pending.length ? 'Next present! 🎁' : 'Yay! 🎉'}</button>
+            <button className="big-btn go" onClick={next}>{emo(index + 1 < pending.length ? 'Next present! 🎁' : 'Yay! 🎉')}</button>
           </>
         )}
         {pending.length > 1 && <div className="gift-count">{index + 1} of {pending.length}</div>}

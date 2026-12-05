@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setCalmScreen } from './offline';
 import { getState, loadAll, useStore } from './data/store';
 import type { Subject } from './core/types';
 import type { RoundSummary } from './core/useRound';
@@ -17,6 +18,7 @@ import { Creatures } from './screens/Creatures';
 import { setSong, type SongId } from './audio/music';
 import { BreakTime } from './screens/BreakTime';
 import { minutesLeft } from './core/report';
+import { Em } from './ui/Obj';
 
 type Screen =
   | { name: 'profiles' }
@@ -62,6 +64,7 @@ export function App() {
       play: 'game', reward: null, parents: null, house: 'house', shop: 'shop', wardrobe: 'shop', break: 'calm',
     };
     setSong(screen.name in songs ? songs[screen.name]! : 'home');
+    setCalmScreen(screen.name === 'profiles' || screen.name === 'newKid' || screen.name === 'hub');
     // Each screen starts at the top (phones keep the old scroll position otherwise).
     window.scrollTo(0, 0);
   }, [screen.name]);
@@ -72,7 +75,7 @@ export function App() {
     setScreen({ name: 'hub' });
   }
 
-  if (!loaded) return <div className="screen loading">🏠</div>;
+  if (!loaded) return <div className="screen loading"><Em e="🏠" /></div>;
 
   if (screen.name === 'parents') {
     return <Parents onDone={() => setScreen({ name: 'profiles' })} />;

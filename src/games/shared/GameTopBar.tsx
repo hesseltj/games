@@ -1,4 +1,5 @@
 import { sfx } from '../../audio/sfx';
+import { Em } from '../../ui/Obj';
 
 export function GameTopBar({ total, index, results, onQuit, onSpeak }: {
   total: number; index: number; results: boolean[]; onQuit: () => void; onSpeak?: () => void;
@@ -11,7 +12,7 @@ export function GameTopBar({ total, index, results, onQuit, onSpeak }: {
           <span key={i} className={`pdot ${i < index ? (results[i] ? 'good' : 'ok') : i === index ? 'now' : ''}`} />
         ))}
       </div>
-      {onSpeak ? <button className="icon-btn speak" onClick={onSpeak} aria-label="Hear it again">🔊</button> : <span style={{ width: 64 }} />}
+      {onSpeak ? <button className="icon-btn speak" onClick={onSpeak} aria-label="Hear it again"><Em e="🔊" /></button> : <span style={{ width: 64 }} />}
     </div>
   );
 }

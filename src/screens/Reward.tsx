@@ -11,7 +11,9 @@ import { Confetti } from '../ui/Confetti';
 import { Creature, creatureName } from '../ui/Creature';
 import { Gifts } from './Gifts';
 import { sfx } from '../audio/sfx';
-import { speak } from '../audio/speech';
+import { nameForVoice, speak } from '../audio/speech';
+import { rewardLines } from '../audio/lines';
+import { Em, emo } from '../ui/Obj';
 
 export function Reward({ kid, summary, onAgain, onHome, timeUp }: { kid: Kid; summary: RoundSummary; onAgain: () => void; onHome: () => void; timeUp?: boolean }) {
   const cur = CURRENCIES.find((c) => c.id === summary.currency)!;
@@ -44,10 +46,12 @@ export function Reward({ kid, summary, onAgain, onHome, timeUp }: { kid: Kid; su
 
   useEffect(() => {
     sfx.fanfare();
-    const lines = [perfect ? `Perfect round, ${kid.name}!` : `Great work, ${kid.name}!`, `You earned ${summary.earned} ${cur.name}!`];
-    if (news.leveled) lines.push(`Level up! You are now level ${news.after.level}!`);
-    if (news.evolved) lines.push(`Whoa! Your buddy evolved into ${creatureName(news.evolved.kind!, news.evolved.stage)}!`);
-    else if (news.firstToday && progress.streak.current > 1) lines.push(`${progress.streak.current} days in a row!`);
+    const lines = rewardLines({
+      name: nameForVoice(kid.name), perfect, earned: summary.earned, currency: cur.name,
+      level: news.leveled ? news.after.level : undefined,
+      evolvedInto: news.evolved ? creatureName(news.evolved.kind!, news.evolved.stage) : undefined,
+      streakDays: news.firstToday ? progress.streak.current : undefined,
+    });
     speak(lines.join(' '), 'celebrate');
     const timers: number[] = [];
     summary.lines.forEach((_, i) => timers.push(window.setTimeout(() => { setShown(i + 1); sfx.coin(); }, 700 + i * 550)));
@@ -77,34 +81,34 @@ export function Reward({ kid, summary, onAgain, onHome, timeUp }: { kid: Kid; su
           ) : <KidAvatar kid={kid} size={150} mood="cheer" />}
         </div>
         <div className="reward-card">
-          <div className="reward-total"><span className="reward-emoji">{cur.emoji}</span> +{count}</div>
+          <div className="reward-total"><span className="reward-emoji">{emo(cur.emoji)}</span> +{count}</div>
           <ul className="reward-lines">
             {summary.lines.map((l, i) => (
               <li key={i} className={i < shown ? 'in' : ''}><span>{l.label}</span><b>+{l.amount}</b></li>
             ))}
           </ul>
           <div className={`reward-xp ${allIn ? 'in' : ''}`}>
-            <span className={`level-star ${news.leveled ? 'pop' : ''}`}>⭐<b>{news.after.level}</b></span>
+            <span className={`level-star ${news.leveled ? 'pop' : ''}`}><Em e="⭐" /><b>{news.after.level}</b></span>
             <span className="xp-bar"><span style={{ width: `${(allIn ? news.after.progress : news.leveled ? 0 : news.before.progress) * 100}%` }} /></span>
             <small>+{news.gained} XP</small>
           </div>
           {allIn && (
             <div className="reward-extras">
-              {news.evolved && <div className="extra big">✨ Your buddy became <b>{creatureName(news.evolved.kind!, news.evolved.stage)}</b>!</div>}
-              {streak.current > 1 && <div className="extra">🔥 {streak.current}-day streak!</div>}
-              <div className="extra">📜 Quest: {quest.text} {quest.done ? '✅' : `(${quest.progress}/${quest.goal})`}</div>
-              {newBadges.length > 0 && <div className="extra">🏅 New badge{newBadges.length > 1 ? 's' : ''}: {newBadges.map((b) => `${b.emoji} ${b.name}`).join(', ')}</div>}
+              {news.evolved && <div className="extra big"><Em e="✨" /> Your buddy became <b>{creatureName(news.evolved.kind!, news.evolved.stage)}</b>!</div>}
+              {streak.current > 1 && <div className="extra"><Em e="🔥" /> {streak.current}-day streak!</div>}
+              <div className="extra"><Em e="📜" /> Quest: {quest.text} {emo(quest.done ? '✅' : `(${quest.progress}/${quest.goal})`)}</div>
+              {newBadges.length > 0 && <div className="extra"><Em e="🏅" /> New badge{newBadges.length > 1 ? 's' : ''}: {emo(newBadges.map((b) => `${b.emoji} ${b.name}`).join(', '))}</div>}
             </div>
           )}
         </div>
       </div>
       <div className="reward-actions">
         {pending.length > 0 && allIn && (
-          <button className="big-btn gift wiggle" onClick={() => { sfx.shake(); setGifts(true); }}>🎁 Open {pending.length === 1 ? 'present' : `${pending.length} presents`}!</button>
+          <button className="big-btn gift wiggle" onClick={() => { sfx.shake(); setGifts(true); }}><Em e="🎁" /> Open {pending.length === 1 ? 'present' : `${pending.length} presents`}!</button>
         )}
-        {timeUp ? <div className="extra big">🌙 That’s all the play time for today. Great job!</div>
-          : <button className="big-btn" onClick={() => { sfx.tap(); onAgain(); }}>Play again 🔁</button>}
-        <button className="big-btn alt" onClick={() => { sfx.tap(); onHome(); }}>Home 🏠</button>
+        {timeUp ? <div className="extra big"><Em e="🌙" /> That’s all the play time for today. Great job!</div>
+          : <button className="big-btn" onClick={() => { sfx.tap(); onAgain(); }}>Play again <Em e="🔁" /></button>}
+        <button className="big-btn alt" onClick={() => { sfx.tap(); onHome(); }}>Home <Em e="🏠" /></button>
       </div>
       {gifts && <Gifts kid={kid} pending={pending} onClose={() => setGifts(false)} />}
     </div>

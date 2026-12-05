@@ -76,7 +76,7 @@ export function sentenceQuestion(skillId: string, step: number, rng: Rng): Seque
   const grade = skillId.split('.')[1];
   const { s, e } = pick(rng, SENT[grade] ?? SENT.k);
   const words = s.split(' ').map((w) => ({ text: w }));
-  return make(skillId, step, rng, words, `Put the words in order to make the sentence: ${s}`, 'Build the sentence!', e);
+  return make(skillId, step, rng, words, `Put the words in order to make the sentence. ${s}`, 'Build the sentence!', e);
 }
 
 // ---------- Life cycles and other science orders ----------

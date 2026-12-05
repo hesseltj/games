@@ -6,6 +6,7 @@ import { GameBuddy } from '../shared/GameBuddy';
 import { useFeedback } from '../shared/feedback';
 import type { GameProps } from '../shared/ChoiceGame';
 import { mapQuestion, type MapQuestion } from './treasureMap';
+import { Em, emo } from '../../ui/Obj';
 
 const COLS = 'ABCDEF';
 
@@ -43,7 +44,7 @@ export function TreasureMapGame({ kid, onFinish, onQuit }: GameProps) {
   return (
     <div className="screen treasure-game">
       <GameTopBar total={round.total} index={round.index} results={round.results} onQuit={onQuit} onSpeak={() => speak(q.say, 'question')} />
-      <div className="np-text center tm-prompt">{q.prompt}</div>
+      <div className="np-text center tm-prompt">{emo(q.prompt)}</div>
       <div className="tm-body">
         <div className={`tm-map ${q.coords ? 'coords' : ''}`} style={{ ['--n' as string]: q.size }}>
           {q.coords && <span className="tm-corner" />}
@@ -52,7 +53,7 @@ export function TreasureMapGame({ kid, onFinish, onQuit }: GameProps) {
             <RowCells key={r} r={r} q={q} dug={dug} done={done} hint={misses >= 2} onTap={tap} />
           ))}
         </div>
-        {q.start !== undefined && <div className="tm-compass">⬆️ {q.skillId.startsWith('ss.k') || q.skillId.startsWith('ss.1') ? 'up' : 'N'}</div>}
+        {q.start !== undefined && <div className="tm-compass"><Em e="⬆️" /> {q.skillId.startsWith('ss.k') || q.skillId.startsWith('ss.1') ? 'up' : 'N'}</div>}
       </div>
       <GameBuddy kid={kid} mood={done ? 'cheer' : 'idle'} line={fb.said} />
     </div>
@@ -69,7 +70,7 @@ function RowCells({ r, q, dug, done, hint, onTap }: { r: number; q: MapQuestion;
         return (
           <button key={i} className={['tm-cell', i === q.start ? 'start' : '', dug.includes(i) ? 'dug' : '', done && i === q.target ? 'found' : '', hint && i === q.target && !done ? 'glow' : ''].join(' ')}
             onClick={() => onTap(i)}>
-            {done && i === q.target ? '💰' : dug.includes(i) ? '🕳️' : mark?.emoji ?? ''}
+            {emo(done && i === q.target ? '💰' : dug.includes(i) ? '🕳️' : mark?.emoji ?? '')}
           </button>
         );
       })}

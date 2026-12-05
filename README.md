@@ -70,6 +70,22 @@ to dress up their character and decorate their house.
 - 10 more games, for 4–6 per subject: Math Racer, Number Line Hop, Fraction Pizza, Sentence Scramble,
   Missing Letter Monster, Word Search, Life Cycle Line-Up, Fact or Fib?, Tic-Tac-Toe Challenge, Treasure Map
 
+**Graphics, sound & offline round:** done.
+- 3D artwork: every picture is a Fluent 3D emoji image (Microsoft, MIT), so all tablets and phones show
+  the same art instead of their own emoji font
+- Illustrated scenery: a town with drifting clouds, hills and trees behind the hub, a meadow behind the
+  games and a starry night at break time; a shaded house with a smoking chimney; a shaded character
+- Recorded narrator: every prompt is spoken by a natural-sounding neural voice (Kokoro-82M, Apache-2.0),
+  recorded ahead of time (about 7,300 clips). Prompts with numbers are stitched from recorded phrases and numbers in the
+  right intonation. The tablet's own voice is still there as an option, and reads anything without a
+  recording (like a kid's name)
+- Music played by a small orchestra (FluidSynth with the MuseScore General soundfont, MIT): a bouncy
+  town theme, a jazzy shop, a cozy house, a light game groove and a lullaby for break time, all seamless loops
+- New sound effects made from real instrument samples (marimba, glockenspiel, harp, brass) and shaped noise
+- Everything downloads the first time the app opens (about 45 MB) and works without internet after that.
+  The first screen shows the progress; Grown-ups → Settings shows "Offline play: Ready ✓"
+- The app asks the browser to protect its storage so saved progress isn't cleared when a tablet runs low on space
+
 ## Development
 
 ```bash
@@ -79,6 +95,27 @@ npm test           # unit tests
 npm run build      # production build into dist/
 ```
 
+Making the art and audio (only needed when changing them; the results are committed):
+
+```bash
+# 3D pictures: copies every emoji the code uses into public/img/obj
+npm i --no-save @lobehub/fluent-emoji-3d@1.1.0 && node tools/copy-obj.mjs node_modules/@lobehub/fluent-emoji-3d/assets
+
+# Music and sound effects (needs fluidsynth, sox, ffmpeg and the MuseScore General soundfont)
+pip install numpy scipy soundfile mido
+python tools/music/compose.py      # public/audio/music + src/audio/music-manifest.json
+python tools/sfx/make_sfx.py       # public/audio/sfx
+
+# Narrator (needs sox, ffmpeg; Kokoro model files from the kokoro-onnx releases)
+npm run vo:lines                   # lists every phrase the app says → tools/vo/lines.json
+pip install kokoro-onnx soundfile numpy
+python tools/make_vo.py --models <folder with kokoro-v1.0.onnx and voices-v1.0.bin>
+```
+
+After changing what a game says, run the last two steps again; `src/audio/voiceCoverage.test.ts` fails
+if the recordings no longer cover the games. Only new lines are recorded, and they go into a new bundle
+while the existing bundles stay unchanged, so tablets only download what's new.
+
 Code layout:
 
 | Path | What's there |
@@ -87,7 +124,9 @@ Code layout:
 | `src/data/` | On-device storage (IndexedDB), app state and cloud sync |
 | `src/shop/` | Item catalog, purchase rules and shop actions |
 | `supabase/` | Database schema for cloud backup |
-| `src/audio/` | Text-to-speech and synthesized sound effects |
+| `src/audio/` | Audio engine, music, sound effects, the recorded narrator (`voice.ts`, `phrases.ts`) and device-voice fallback (`speech.ts`) |
+| `tools/` | Scripts that make the music, sound effects, narration and 3D pictures |
 | `src/games/` | Mini-games. Each one plugs into `useRound`; `registry.tsx` lists them, `content/` holds word lists, stories and science facts |
 | `src/screens/` | Profiles, new player, hub, subject menu, reward |
-| `src/ui/` | Avatar, house, shapes, confetti, wallet |
+| `src/ui/` | Avatar, house, scenery, 3D pictures (`Obj.tsx`), shapes, confetti, wallet |
+| `src/offline.ts` | Tracks the first-time download for offline play |

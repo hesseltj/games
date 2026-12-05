@@ -8,6 +8,7 @@ import { InvArt } from '../ui/InvArt';
 import { wearFor } from '../ui/KidAvatar';
 import { LookEditor } from '../ui/LookEditor';
 import { sfx } from '../audio/sfx';
+import { Em, emo } from '../ui/Obj';
 
 type Slot = 'hat' | 'outfit' | 'buddy' | 'look';
 
@@ -34,13 +35,13 @@ export function Wardrobe({ kid, onBack, onShop }: { kid: Kid; onBack: () => void
   return (
     <div className="screen wardrobe">
       <div className="topbar">
-        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home">🏠</button>
-        <h1 className="title small">👕 My Closet</h1>
-        <button className="icon-btn" onClick={() => { sfx.tap(); onShop(); }} aria-label="Shop">🛍️</button>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home"><Em e="🏠" /></button>
+        <h1 className="title small"><Em e="👕" /> My Closet</h1>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onShop(); }} aria-label="Shop"><Em e="🛍️" /></button>
       </div>
       <div className="tabs">
         {([['hat', '🧢 Hats'], ['outfit', '👕 Outfits'], ['buddy', '🐾 Buddy'], ['look', '✨ My look']] as [Slot, string][]).map(([id, label]) => (
-          <button key={id} className={`tab ${slot === id ? 'on' : ''}`} onClick={() => { sfx.tap(); setSlot(id); }}>{label}</button>
+          <button key={id} className={`tab ${slot === id ? 'on' : ''}`} onClick={() => { sfx.tap(); setSlot(id); }}>{emo(label)}</button>
         ))}
       </div>
 
@@ -57,7 +58,7 @@ export function Wardrobe({ kid, onBack, onShop }: { kid: Kid; onBack: () => void
           </div>
           <div className="wardrobe-grid">
             <button className={`closet-card ${!current ? 'sel' : ''}`} onClick={() => choose(null)}>
-              <span className="closet-none">🚫</span><span>None</span>
+              <span className="closet-none"><Em e="🚫" /></span><span>None</span>
             </button>
             {options.map(({ inv, item }) => {
               const value = slot === 'buddy' ? inv.id : item.id;
@@ -70,7 +71,7 @@ export function Wardrobe({ kid, onBack, onShop }: { kid: Kid; onBack: () => void
             })}
             {options.length === 0 && (
               <button className="closet-card empty" onClick={() => { sfx.tap(); onShop(); }}>
-                <span className="closet-none">🛍️</span><span>{slot === 'buddy' ? 'Get a pet in the shop!' : 'Find more in the shop!'}</span>
+                <span className="closet-none"><Em e="🛍️" /></span><span>{slot === 'buddy' ? 'Get a pet in the shop!' : 'Find more in the shop!'}</span>
               </button>
             )}
           </div>

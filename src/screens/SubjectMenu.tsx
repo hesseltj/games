@@ -5,6 +5,8 @@ import { gameAvailable } from '../core/skills';
 import { kidGrade } from '../core/useRound';
 import { sfx } from '../audio/sfx';
 import { speak } from '../audio/speech';
+import { Em, emo } from '../ui/Obj';
+import { Scenery } from '../ui/Scenery';
 
 export function SubjectMenu({ kid, subject, onPlay, onBack }: { kid: Kid; subject: Subject; onPlay: (gameId: string) => void; onBack: () => void }) {
   const info = SUBJECT_BY_ID[subject];
@@ -15,10 +17,11 @@ export function SubjectMenu({ kid, subject, onPlay, onBack }: { kid: Kid; subjec
     .sort((a, b) => Number(b.ready) - Number(a.ready));
   return (
     <div className="screen subject" style={{ background: `linear-gradient(180deg, ${info.color}33, #fff8e7)` }}>
+      <Scenery kind="meadow" />
       <div className="topbar">
-        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home">🏠</button>
-        <h1 className="title small">{info.emoji} {info.name}</h1>
-        <span className="earn-note">Earn {currency.emoji}</span>
+        <button className="icon-btn" onClick={() => { sfx.tap(); onBack(); }} aria-label="Home"><Em e="🏠" /></button>
+        <h1 className="title small">{emo(info.emoji)} {info.name}</h1>
+        <span className="earn-note">Earn {emo(currency.emoji)}</span>
       </div>
       <div className="game-grid">
         {games.map((g) => (
@@ -28,10 +31,10 @@ export function SubjectMenu({ kid, subject, onPlay, onBack }: { kid: Kid; subjec
               if (g.ready) onPlay(g.id);
               else speak(`${g.name} is coming soon!`);
             }}>
-            <span className="game-emoji">{g.emoji}</span>
+            <span className="game-emoji">{emo(g.emoji)}</span>
             <span className="game-name">{g.name}</span>
             <span className="game-blurb">{g.ready ? g.blurb : 'Coming soon!'}</span>
-            {!g.ready && <span className="soon-badge">🔒</span>}
+            {!g.ready && <span className="soon-badge"><Em e="🔒" /></span>}
           </button>
         ))}
       </div>
