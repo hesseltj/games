@@ -38,7 +38,7 @@ describe.skipIf(!keys)('recorded voice covers the games', () => {
   it('choice games', () => {
     const texts: string[] = [];
     for (const cfg of Object.values(CHOICE_GAMES)) {
-      for (const [skillId, gen] of Object.entries(cfg.gens)) {
+      for (const gen of Object.values(cfg.gens)) {
         for (let step = 1; step <= 3; step++) for (let i = 0; i < 40; i++) {
           const q = gen({ rng, step, objects: ['🐶', '🐱', '⚽', '🧱'], kidName: 'Sam' });
           texts.push(q.say);
